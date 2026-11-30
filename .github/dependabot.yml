@@ -20,6 +20,20 @@ updates:
       dev-dependencies:
         applies-to: version-updates
         dependency-type: development
+      # Every other minor and patch bump, in one PR. Last on purpose: Dependabot
+      # puts a dependency in the first group it matches.
+      bundler-minor-and-patch:
+        applies-to: version-updates
+        patterns:
+          - "*"
+        update-types:
+          - minor
+          - patch
+    # Dependabot proposes a release only once it is 3 days old: a hijacked
+    # package is usually caught and pulled within that window. Security
+    # updates are exempt and still arrive at once.
+    cooldown:
+      default-days: 3
 
   # Daily, so a new API contract version (poli-page/api-contract, pinned in
   # ci.yml and release.yml) arrives as its own PR the next day; its CI shows
