@@ -122,6 +122,22 @@ RSpec.describe PoliPage::Client do
         expect { client.render.document(project: "p", template: "t", data: {}) }.to raise_error(PoliPage::AuthenticationError)
         expect(stub).to have_been_requested.times(1)
       end
+
+      it "does NOT retry on 401 API_KEY_EXPIRED, and keeps the code verbatim" do
+        stub = stub_request(:post, "https://api.poli.page/v1/render")
+               .to_return(status: 401, body: '{"code":"API_KEY_EXPIRED","message":"expired"}')
+        expect { client.render.document(project: "p", template: "t", data: {}) }
+          .to raise_error(PoliPage::AuthenticationError) { |e| expect(e.code).to eq("API_KEY_EXPIRED") }
+        expect(stub).to have_been_requested.times(1)
+      end
+
+      it "does NOT retry on 403 PROJECT_OUT_OF_SCOPE, and keeps the code verbatim" do
+        stub = stub_request(:post, "https://api.poli.page/v1/render")
+               .to_return(status: 403, body: '{"code":"PROJECT_OUT_OF_SCOPE","message":"out of scope"}')
+        expect { client.render.document(project: "p", template: "t", data: {}) }
+          .to raise_error(PoliPage::PermissionDeniedError) { |e| expect(e.code).to eq("PROJECT_OUT_OF_SCOPE") }
+        expect(stub).to have_been_requested.times(1)
+      end
     end
 
     context "with max_retries: 0 (retries disabled)" do

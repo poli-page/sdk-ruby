@@ -295,7 +295,9 @@ rescue PoliPage::Error => e
   when "ORGANIZATION_PAYMENT_GRACE" then show_banner("Subscription has unpaid invoices.")
   when "ORGANIZATION_CANCELLED"     then show_banner("Subscription cancelled — service is read-only.")
   when "ORGANIZATION_PURGED"        then show_banner("Organization has been purged.")
-  when "DOCUMENT_NOT_FOUND"         then render_404
+  when "API_KEY_EXPIRED"            then alert_ops("Key expired: create a new key in the dashboard and update POLI_PAGE_API_KEY.")
+  when "PROJECT_OUT_OF_SCOPE"       then alert_ops("The key is restricted to other projects: use a key that includes this project.")
+  when "DOCUMENT_NOT_FOUND"         then render_404   # also a stored document outside a restricted key's projects
   when "DOCUMENT_GONE"              then render_410   # deleted, or a sandbox document past 30 days
   else
     raise

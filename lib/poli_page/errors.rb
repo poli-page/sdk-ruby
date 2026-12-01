@@ -211,9 +211,11 @@ module PoliPage
   module ErrorCodes
     MISSING_API_KEY               = "MISSING_API_KEY"               # 401
     INVALID_API_KEY               = "INVALID_API_KEY"               # 401
+    API_KEY_EXPIRED               = "API_KEY_EXPIRED"               # 401
     ORGANIZATION_PAYMENT_GRACE    = "ORGANIZATION_PAYMENT_GRACE"    # 403
     ORGANIZATION_CANCELLED        = "ORGANIZATION_CANCELLED"        # 403
     FORBIDDEN                     = "FORBIDDEN"                     # 403
+    PROJECT_OUT_OF_SCOPE          = "PROJECT_OUT_OF_SCOPE"          # 403
     ENVIRONMENT_PROTECTED         = "ENVIRONMENT_PROTECTED"         # 403
     THUMBNAILS_NOT_AVAILABLE      = "THUMBNAILS_NOT_AVAILABLE"      # 403
     VALIDATION_ERROR              = "VALIDATION_ERROR"              # 400

@@ -30,7 +30,8 @@ module ErrorsPage
   # Mirrors the constants in PoliPage::ErrorCodes (lib/poli_page/errors.rb).
   API_AUTH = [
     { code: "MISSING_API_KEY",        when: "No API key in the request." },
-    { code: "INVALID_API_KEY",        when: "The API key is malformed or revoked." }
+    { code: "INVALID_API_KEY",        when: "The API key is malformed, revoked, or belongs to a deleted environment or a disabled or deleted service account." },
+    { code: "API_KEY_EXPIRED",        when: "The API key's expiry has passed." }
   ].freeze
 
   API_BILLING = [
@@ -39,6 +40,7 @@ module ErrorsPage
     { code: "ORGANIZATION_PURGED",        when: "The organization has been purged (410)." },
     { code: "ORGANIZATION_MIGRATING",     when: "The organization's storage is being migrated (503). Retryable." },
     { code: "FORBIDDEN",                  when: "Document of another organization, or of another environment than the key's." },
+    { code: "PROJECT_OUT_OF_SCOPE",       when: "The key is restricted to other projects than the one rendered." },
     { code: "ENVIRONMENT_PROTECTED",      when: "documents.delete in a protected environment without role owner or admin." },
     { code: "THUMBNAILS_NOT_AVAILABLE",   when: "documents.thumbnails on the Free tier." }
   ].freeze

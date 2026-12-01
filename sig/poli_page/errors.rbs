@@ -72,9 +72,11 @@ module PoliPage
   module ErrorCodes
     MISSING_API_KEY: String
     INVALID_API_KEY: String
+    API_KEY_EXPIRED: String
     ORGANIZATION_PAYMENT_GRACE: String
     ORGANIZATION_CANCELLED: String
     FORBIDDEN: String
+    PROJECT_OUT_OF_SCOPE: String
     ENVIRONMENT_PROTECTED: String
     THUMBNAILS_NOT_AVAILABLE: String
     VALIDATION_ERROR: String

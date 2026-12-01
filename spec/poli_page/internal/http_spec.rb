@@ -282,6 +282,18 @@ RSpec.describe PoliPage::Internal::HTTP do
         .to be_a(PoliPage::AuthenticationError)
     end
 
+    it "returns AuthenticationError for 401 API_KEY_EXPIRED, code verbatim" do
+      err = described_class.classify(status: 401, code: "API_KEY_EXPIRED", message: "x", request_id: nil)
+      expect(err).to be_a(PoliPage::AuthenticationError)
+      expect([err.code, err.status, err.retryable?]).to eq(["API_KEY_EXPIRED", 401, false])
+    end
+
+    it "returns PermissionDeniedError for 403 PROJECT_OUT_OF_SCOPE, code verbatim" do
+      err = described_class.classify(status: 403, code: "PROJECT_OUT_OF_SCOPE", message: "x", request_id: nil)
+      expect(err).to be_a(PoliPage::PermissionDeniedError)
+      expect([err.code, err.status, err.retryable?]).to eq(["PROJECT_OUT_OF_SCOPE", 403, false])
+    end
+
     it "returns PermissionDeniedError for 403" do
       expect(described_class.classify(status: 403, code: "FORBIDDEN", message: "x", request_id: nil))
         .to be_a(PoliPage::PermissionDeniedError)

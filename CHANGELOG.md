@@ -10,6 +10,21 @@ Breaking releases (minor bumps while on 0.x) are summarized in
 
 ## [Unreleased]
 
+### Added
+
+- `PoliPage::ErrorCodes::API_KEY_EXPIRED` (401): the key's expiry has passed.
+  Create a new key in the dashboard and update `POLI_PAGE_API_KEY`. Raised as
+  `AuthenticationError`, never retried.
+- `PoliPage::ErrorCodes::PROJECT_OUT_OF_SCOPE` (403): the key is restricted to
+  other projects than the one rendered. Raised as `PermissionDeniedError`,
+  never retried. Distinct from the playground's `400 PROJECT_NOT_ALLOWED`.
+
+### Changed
+
+- CI pins the API contract `v0.17.0`. `INVALID_API_KEY` also covers a revoked
+  key, a deleted environment and a disabled or deleted service account, and a
+  document outside a restricted key's projects answers `404 DOCUMENT_NOT_FOUND`.
+
 ## [0.15.0] - 2026-11-17
 
 Conformance with the Poli Page API contract v0.15.0

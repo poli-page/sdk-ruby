@@ -10,6 +10,8 @@ RSpec.describe PoliPage::Error do
     it "is true for status 401 (AuthenticationError) and 403 (PermissionDeniedError)" do
       expect(PoliPage::AuthenticationError.new("m", code: "INVALID_API_KEY", status: 401).auth_error?).to be true
       expect(PoliPage::PermissionDeniedError.new("m", code: "FORBIDDEN", status: 403).auth_error?).to be true
+      expect(PoliPage::AuthenticationError.new("m", code: "API_KEY_EXPIRED", status: 401).auth_error?).to be true
+      expect(PoliPage::PermissionDeniedError.new("m", code: "PROJECT_OUT_OF_SCOPE", status: 403).auth_error?).to be true
       expect(PoliPage::NotFoundError.new("m", code: "NOT_FOUND", status: 404).auth_error?).to be false
       expect(PoliPage::ConnectionError.new(message: "down").auth_error?).to be false
     end
@@ -229,9 +231,9 @@ RSpec.describe PoliPage::Error do
 end
 
 RSpec.describe PoliPage::ErrorCodes do
-  it "exposes the 32 known API codes" do
+  it "exposes the 34 known API codes" do
     expected = %w[
-      MISSING_API_KEY INVALID_API_KEY ORGANIZATION_CANCELLED ORGANIZATION_PURGED
+      MISSING_API_KEY INVALID_API_KEY API_KEY_EXPIRED PROJECT_OUT_OF_SCOPE ORGANIZATION_CANCELLED ORGANIZATION_PURGED
       FORBIDDEN VALIDATION_ERROR MISSING_DATA MISSING_TEMPLATE_SLUG
       PROJECT_REQUIRED_FOR_DOCUMENT NOT_FOUND DOCUMENT_NOT_FOUND QUOTA_EXCEEDED
       OVERAGE_CAP_EXCEEDED INTERNAL_ERROR
