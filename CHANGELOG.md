@@ -10,6 +10,10 @@ Breaking releases (minor bumps while on 0.x) are summarized in
 
 ## [Unreleased]
 
+## [0.17.0] - 2026-12-01
+
+Conformance with the Poli Page API contract v0.17.0
+
 ### Added
 
 - `PoliPage::ErrorCodes::API_KEY_EXPIRED` (401): the key's expiry has passed.
