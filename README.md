@@ -297,6 +297,8 @@ rescue PoliPage::Error => e
   when "ORGANIZATION_PURGED"        then show_banner("Organization has been purged.")
   when "API_KEY_EXPIRED"            then alert_ops("Key expired: create a new key in the dashboard and update POLI_PAGE_API_KEY.")
   when "PROJECT_OUT_OF_SCOPE"       then alert_ops("The key is restricted to other projects: use a key that includes this project.")
+  when "PROJECT_ROLE_REQUIRED"      then alert_ops("Your role on this restricted project is too low (see requiredRole in the body): ask a maintainer of the project, or an owner or admin, for it.")
+  when "PROJECT_ACCESS_REQUIRES_PRO" then alert_ops("Project-level access needs the Pro plan or above.")
   when "DOCUMENT_NOT_FOUND"         then render_404   # also a stored document outside a restricted key's projects
   when "DOCUMENT_GONE"              then render_410   # deleted, or a sandbox document past 30 days
   else
