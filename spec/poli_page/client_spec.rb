@@ -138,6 +138,16 @@ RSpec.describe PoliPage::Client do
           .to raise_error(PoliPage::PermissionDeniedError) { |e| expect(e.code).to eq("PROJECT_OUT_OF_SCOPE") }
         expect(stub).to have_been_requested.times(1)
       end
+
+      %w[PROJECT_ROLE_REQUIRED PROJECT_ACCESS_REQUIRES_PRO].each do |code|
+        it "does NOT retry on 403 #{code}, and keeps the code verbatim" do
+          stub = stub_request(:post, "https://api.poli.page/v1/render")
+                 .to_return(status: 403, body: %({"code":"#{code}","message":"denied"}))
+          expect { client.render.document(project: "p", template: "t", data: {}) }
+            .to raise_error(PoliPage::PermissionDeniedError) { |e| expect(e.code).to eq(code) }
+          expect(stub).to have_been_requested.times(1)
+        end
+      end
     end
 
     context "with max_retries: 0 (retries disabled)" do

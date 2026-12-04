@@ -41,6 +41,8 @@ module ErrorsPage
     { code: "ORGANIZATION_MIGRATING",     when: "The organization's storage is being migrated (503). Retryable." },
     { code: "FORBIDDEN",                  when: "Document of another organization, or of another environment than the key's." },
     { code: "PROJECT_OUT_OF_SCOPE",       when: "The key is restricted to other projects than the one rendered." },
+    { code: "PROJECT_ROLE_REQUIRED",      when: "The principal's role on a restricted project is too low (the body names requiredRole)." },
+    { code: "PROJECT_ACCESS_REQUIRES_PRO", when: "Project-level access needs the Pro plan or above." },
     { code: "ENVIRONMENT_PROTECTED",      when: "documents.delete in a protected environment without role owner or admin." },
     { code: "THUMBNAILS_NOT_AVAILABLE",   when: "documents.thumbnails on the Free tier." }
   ].freeze

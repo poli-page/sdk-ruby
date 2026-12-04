@@ -15,6 +15,12 @@ RSpec.describe PoliPage::Error do
       expect(PoliPage::NotFoundError.new("m", code: "NOT_FOUND", status: 404).auth_error?).to be false
       expect(PoliPage::ConnectionError.new(message: "down").auth_error?).to be false
     end
+
+    %w[PROJECT_ROLE_REQUIRED PROJECT_ACCESS_REQUIRES_PRO].each do |code|
+      it "is true for a 403 #{code} (PermissionDeniedError)" do
+        expect(PoliPage::PermissionDeniedError.new("m", code: code, status: 403).auth_error?).to be true
+      end
+    end
   end
 
   describe "#rate_limit_error?" do
@@ -231,7 +237,7 @@ RSpec.describe PoliPage::Error do
 end
 
 RSpec.describe PoliPage::ErrorCodes do
-  it "exposes the 34 known API codes" do
+  it "exposes the 36 known API codes" do
     expected = %w[
       MISSING_API_KEY INVALID_API_KEY API_KEY_EXPIRED PROJECT_OUT_OF_SCOPE ORGANIZATION_CANCELLED ORGANIZATION_PURGED
       FORBIDDEN VALIDATION_ERROR MISSING_DATA MISSING_TEMPLATE_SLUG
@@ -241,7 +247,7 @@ RSpec.describe PoliPage::ErrorCodes do
       TEMPLATE_NOT_FOUND DOCUMENT_GONE ENVIRONMENT_PROTECTED ORGANIZATION_PAYMENT_GRACE
       EMPTY_DOCUMENT STORAGE_ACCESS_DENIED ORGANIZATION_MIGRATING PROJECT_NOT_FOUND
       TEMPLATE_ERROR TEMPLATE_UNSAFE THUMBNAILS_NOT_AVAILABLE RATE_LIMIT_EXCEEDED RENDER_BODY_TOO_LARGE
-      DOCUMENT_TOO_LARGE RENDER_TIMEOUT
+      DOCUMENT_TOO_LARGE RENDER_TIMEOUT PROJECT_ROLE_REQUIRED PROJECT_ACCESS_REQUIRES_PRO
     ]
     expected.each do |name|
       expect(described_class.const_get(name)).to eq(name)

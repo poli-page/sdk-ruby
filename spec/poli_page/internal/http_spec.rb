@@ -294,6 +294,14 @@ RSpec.describe PoliPage::Internal::HTTP do
       expect([err.code, err.status, err.retryable?]).to eq(["PROJECT_OUT_OF_SCOPE", 403, false])
     end
 
+    %w[PROJECT_ROLE_REQUIRED PROJECT_ACCESS_REQUIRES_PRO].each do |code|
+      it "returns PermissionDeniedError for 403 #{code}, code verbatim" do
+        err = described_class.classify(status: 403, code: code, message: "x", request_id: nil)
+        expect(err).to be_a(PoliPage::PermissionDeniedError)
+        expect([err.code, err.status, err.retryable?]).to eq([code, 403, false])
+      end
+    end
+
     it "returns PermissionDeniedError for 403" do
       expect(described_class.classify(status: 403, code: "FORBIDDEN", message: "x", request_id: nil))
         .to be_a(PoliPage::PermissionDeniedError)
