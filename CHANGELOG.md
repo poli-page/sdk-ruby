@@ -15,6 +15,10 @@ Breaking releases (minor bumps while on 0.x) are summarized in
 - Known API codes `PROJECT_ROLE_REQUIRED` and `PROJECT_ACCESS_REQUIRES_PRO` (403, not retried) in
   `PoliPage::ErrorCodes`. They raise `PermissionDeniedError`, like `PROJECT_OUT_OF_SCOPE`.
 
+### Changed
+
+- CI and release workflows pin the API contract v0.18.0.
+
 ## [0.17.0] - 2026-12-01
 
 Conformance with the Poli Page API contract v0.17.0
