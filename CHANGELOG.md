@@ -10,6 +10,8 @@ Breaking releases (minor bumps while on 0.x) are summarized in
 
 ## [Unreleased]
 
+## [0.18.0] - 2026-12-04
+
 ### Added
 
 - Known API codes `PROJECT_ROLE_REQUIRED` and `PROJECT_ACCESS_REQUIRES_PRO` (403, not retried) in
