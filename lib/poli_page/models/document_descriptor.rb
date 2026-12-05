@@ -21,8 +21,8 @@ module PoliPage
     :locale,             # nullable
     :page_count,
     :size_bytes,
-    :sha256, # nullable: hex SHA-256 of the PDF; nil from an API older than 0.19
-    :created_at, # ISO 8601 String — not parsed (no extra deps)
+    :sha256,
+    :created_at,         # ISO 8601 String — not parsed (no extra deps)
     :metadata,           # Hash with the API's String keys, exactly as stored; nil → {}
     :presigned_pdf_url,
     :expires_at,         # ISO 8601 String

@@ -296,6 +296,14 @@ RSpec.describe PoliPage::Resources::Documents do
         expect(stub).to have_been_requested
       end
 
+      it "raises invalid_response on a 200 whose body is not JSON" do
+        stub_request(:post, verify_url).to_return(status: 200, body: "not json")
+        expect { client.documents.verify(abc_sha256) }
+          .to raise_error(PoliPage::InvalidResponseError) { |e|
+            expect([e.code, e.retryable?]).to eq(["invalid_response", false])
+          }
+      end
+
       it "sends an Idempotency-Key" do
         stub = stub_request(:post, verify_url)
                .with { |req| req.headers["Idempotency-Key"].to_s.match?(/\A[0-9a-f-]{36}\z/) }

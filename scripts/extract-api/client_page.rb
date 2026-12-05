@@ -34,7 +34,7 @@ module ClientPage
       The client exposes two resource namespaces:
 
       - [`client.render`](./methods/render-pdf/) — render PDFs (in memory, streaming, or as a stored document).
-      - [`client.documents`](./methods/documents-get/) — fetch, preview, thumbnail, delete or prove stored documents, and verify a PDF by its hash.
+      - [`client.documents`](./methods/documents-get/) - fetch, preview, thumbnail, delete or prove stored documents, and verify a PDF by its hash.
 
       The standalone helper [`client.render_to_file`](./methods/render-to-file/) is defined directly on `PoliPage::Client`.
 
