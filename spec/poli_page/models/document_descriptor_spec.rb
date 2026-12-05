@@ -24,6 +24,12 @@ RSpec.describe PoliPage::DocumentDescriptor do
     expect(desc.page_count).to eq(2)
   end
 
+  it "builds without sha256 (code written before 0.19) and reads it as nil" do
+    desc = described_class.new(**fields.except(:sha256))
+    expect(desc.sha256).to be_nil
+    expect(desc.document_id).to eq("doc_abc123")
+  end
+
   it "is frozen" do
     expect(described_class.new(**fields)).to be_frozen
   end

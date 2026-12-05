@@ -115,9 +115,10 @@ module PoliPage
     attr_reader expires_at: String
     attr_reader _client: PoliPage::Client?
 
-    def self.new: (**untyped) -> DocumentDescriptor
+    def self.new: (?sha256: String?, **untyped) -> DocumentDescriptor
     def self.from_wire: (Hash[Symbol, untyped] parsed, client: PoliPage::Client) -> DocumentDescriptor
 
+    def initialize: (?sha256: String?, **untyped) -> void
     def download_pdf: () -> String
     def to_h: () -> Hash[Symbol, untyped]
     def inspect: () -> String
