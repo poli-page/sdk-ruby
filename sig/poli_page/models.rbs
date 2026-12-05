@@ -28,6 +28,72 @@ module PoliPage
     def self.new: (page: Integer, width: Integer, height: Integer, content_type: String, data: String) -> Thumbnail
   end
 
+  class DocumentProofDocument < Data
+    attr_reader id: String
+    attr_reader organization_id: String
+    attr_reader project_id: String?
+    attr_reader project_slug: String?
+    attr_reader template_slug: String?
+    attr_reader environment: String
+    attr_reader created_at: String
+    attr_reader page_count: Integer
+    attr_reader size_bytes: Integer
+    attr_reader format: String
+    attr_reader state: String
+
+    def self.new: (id: String, organization_id: String, project_id: String?, project_slug: String?,
+                   template_slug: String?, environment: String, created_at: String, page_count: Integer,
+                   size_bytes: Integer, format: String, state: String) -> DocumentProofDocument
+  end
+
+  class DocumentProofHashes < Data
+    attr_reader pdf_sha256: String
+    attr_reader data_sha256: String?
+    attr_reader bundle_hash: String?
+
+    def self.new: (pdf_sha256: String, data_sha256: String?, bundle_hash: String?) -> DocumentProofHashes
+  end
+
+  class DocumentProof < Data
+    attr_reader iss: String
+    attr_reader iat: Integer
+    attr_reader type: String
+    attr_reader version: Integer
+    attr_reader document: DocumentProofDocument
+    attr_reader hashes: DocumentProofHashes
+    attr_reader engine_version: String?
+
+    def self.new: (iss: String, iat: Integer, type: String, version: Integer, document: DocumentProofDocument,
+                   hashes: DocumentProofHashes, engine_version: String?) -> DocumentProof
+  end
+
+  class DocumentProofResult < Data
+    attr_reader proof: DocumentProof
+    attr_reader jws: String
+
+    def self.new: (proof: DocumentProof, jws: String) -> DocumentProofResult
+    def self.from_wire: (Hash[Symbol, untyped] parsed) -> DocumentProofResult
+  end
+
+  class IntegrityMatch < Data
+    attr_reader document_id: String
+    attr_reader project_slug: String?
+    attr_reader template_slug: String?
+    attr_reader environment: String
+    attr_reader created_at: String
+    attr_reader state: String
+
+    def self.new: (document_id: String, project_slug: String?, template_slug: String?, environment: String,
+                   created_at: String, state: String) -> IntegrityMatch
+  end
+
+  class VerifyResult < Data
+    attr_reader matches: Array[IntegrityMatch]
+
+    def self.new: (matches: Array[IntegrityMatch]) -> VerifyResult
+    def self.from_wire: (Hash[Symbol, untyped] parsed) -> VerifyResult
+  end
+
   class DocumentDescriptor < Data
     attr_reader document_id: String
     attr_reader organization_id: String
@@ -42,6 +108,7 @@ module PoliPage
     attr_reader locale: String?
     attr_reader page_count: Integer
     attr_reader size_bytes: Integer
+    attr_reader sha256: String?
     attr_reader created_at: String
     attr_reader metadata: Hash[String, untyped]
     attr_reader presigned_pdf_url: String

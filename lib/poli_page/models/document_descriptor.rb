@@ -21,7 +21,8 @@ module PoliPage
     :locale,             # nullable
     :page_count,
     :size_bytes,
-    :created_at,         # ISO 8601 String — not parsed (no extra deps)
+    :sha256, # nullable: hex SHA-256 of the PDF; nil from an API older than 0.19
+    :created_at, # ISO 8601 String — not parsed (no extra deps)
     :metadata,           # Hash with the API's String keys, exactly as stored; nil → {}
     :presigned_pdf_url,
     :expires_at,         # ISO 8601 String
@@ -61,6 +62,7 @@ module PoliPage
     # @return [PoliPage::DocumentDescriptor]
     def from_wire(parsed, client:)
       fields = parsed.slice(*members)
+      fields[:sha256] = parsed[:sha256] # a body without the key (API older than 0.19) reads as nil
       fields[:metadata] ||= {}
       fields[:_client] = client
       new(**fields)

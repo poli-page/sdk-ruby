@@ -74,6 +74,37 @@ module MethodPages
       error_classes: %w[NotFoundError PermissionDeniedError AuthenticationError InternalError APIError]
     },
     {
+      slug: "documents-proof",
+      display: "client.documents.proof",
+      yard_path: "PoliPage::Resources::Documents#proof",
+      example: "documents-proof.rb",
+      error_classes: %w[
+        NotFoundError PermissionDeniedError ValidationError AuthenticationError
+        InvalidResponseError InternalError APIError
+      ]
+    },
+    {
+      slug: "documents-verify",
+      display: "client.documents.verify",
+      yard_path: "PoliPage::Resources::Documents#verify",
+      example: "documents-verify.rb",
+      error_classes: %w[ValidationError AuthenticationError InvalidResponseError InternalError APIError]
+    },
+    {
+      slug: "documents-verify-bytes",
+      display: "client.documents.verify_bytes",
+      yard_path: "PoliPage::Resources::Documents#verify_bytes",
+      example: "documents-verify.rb",
+      error_classes: %w[AuthenticationError InvalidResponseError InternalError APIError]
+    },
+    {
+      slug: "documents-verify-file",
+      display: "client.documents.verify_file",
+      yard_path: "PoliPage::Resources::Documents#verify_file",
+      example: "documents-verify.rb",
+      error_classes: %w[FileReadError AuthenticationError InvalidResponseError InternalError APIError]
+    },
+    {
       slug: "render-to-file",
       display: "client.render_to_file",
       yard_path: "PoliPage::Client#render_to_file",

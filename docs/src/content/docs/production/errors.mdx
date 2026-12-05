@@ -31,10 +31,11 @@ HTTP status maps to a subclass via `PoliPage::Internal::HTTP.classify`:
 - `429` → `RateLimitError`
 - other 4xx / 5xx → `APIError`
 
-The SDK-internal subclasses (`InvalidOptionsError`, `ConnectionError`, `TimeoutError`, `DownloadError`, `InvalidResponseError`, `FileWriteError`, `InternalError`) are raised before any HTTP call, in response to a network-layer failure, or by the SDK itself:
+The SDK-internal subclasses (`InvalidOptionsError`, `ConnectionError`, `TimeoutError`, `DownloadError`, `InvalidResponseError`, `FileWriteError`, `FileReadError`, `InternalError`) are raised before any HTTP call, in response to a network-layer failure, or by the SDK itself:
 
-- `InvalidResponseError` (`invalid_response`): a 2xx answer whose body is not JSON, from a method that expects JSON (`render.document`, `render.pdf`, `render.pdf_stream`, `documents.get`, `documents.thumbnails`). It usually comes from a proxy or a captive portal. `status` is the real 2xx, `request_id` the answer's `x-request-id`. Never retried.
+- `InvalidResponseError` (`invalid_response`): a 2xx answer whose body is not JSON, from a method that expects JSON (`render.document`, `render.pdf`, `render.pdf_stream`, `documents.get`, `documents.thumbnails`, `documents.proof`, `documents.verify`). It usually comes from a proxy or a captive portal. `status` is the real 2xx, `request_id` the answer's `x-request-id`. Never retried.
 - `FileWriteError` (`io_error`): `render_to_file` could not write the file. No status, the Ruby error as `#cause`, never retried; the target file is left untouched.
+- `FileReadError` (`io_error`): `documents.verify_file` could not read the file (missing, a directory or another file that is not a regular file, unreadable). No status, the Ruby error as `#cause`, never retried, no request sent.
 
 ## API codes
 
@@ -52,6 +53,7 @@ Returned by the Poli Page API. Uppercase, snake-case. The SDK forwards the code 
   { code: 'TEMPLATE_NOT_FOUND', when: 'The template is absent from the environment\'s published copy of the project.', recovery: 'Check the `template:` slug, then publish the project again if the template is new.' },
   { code: 'DOCUMENT_NOT_FOUND', when: 'No stored document matches the `document_id`.', recovery: 'Verify the id.' },
   { code: 'DOCUMENT_GONE', when: 'The document was deleted, or is a `sandbox` document older than 30 days (410).', recovery: 'Render it again.' },
+  { code: 'PROOF_NOT_AVAILABLE', when: 'The document has no recorded hash, so `documents.proof` has no proof to give (404).', recovery: 'Not retried.' },
   { code: 'VALIDATION_ERROR', when: 'The request body failed validation, e.g. thumbnail options out of bounds.', recovery: 'Read `message` for the field at fault.' },
   { code: 'MISSING_DATA', when: 'The request body lacks a required `data` field.', recovery: 'Pass `data: {}` (or with values) on every render call.' },
   { code: 'ENVIRONMENT_PROTECTED', when: '`documents.delete` in a protected environment by a key without the owner or admin role.', recovery: 'Delete with a key that has the owner or admin role.' },
@@ -62,6 +64,7 @@ Returned by the Poli Page API. Uppercase, snake-case. The SDK forwards the code 
   { code: 'STORAGE_ACCESS_DENIED', when: 'Your bring-your-own bucket refuses access (502).', recovery: 'Not retried: restore the bucket role.' },
   { code: 'TEMPLATE_UNSAFE', when: 'The template, a partial or an SVG asset holds an injection attempt (400); the message names it.', recovery: 'Not retried: remove the offending content and publish again.' },
   { code: 'PUBLISH_IN_PROGRESS', when: 'The project is being published into this environment (503, with `Retry-After`).', recovery: 'Automatically retried after the `Retry-After` delay.' },
+  { code: 'PROOF_SIGNING_UNAVAILABLE', when: 'The proof could not be signed (503).', recovery: 'Automatically retried like any 5xx.' },
   { code: 'INTERNAL_ERROR', when: 'The API returned 5xx.', recovery: 'Automatically retried; contact support if it persists.' },
 ]} />
 
@@ -71,7 +74,7 @@ The full list of API codes lives in [the reference](../../reference/errors/).
 
 `PoliPage::Error` exposes `#auth_error?` (`status` 401 or 403), `#rate_limit_error?` (429), `#validation_error?` (400), `#network_error?` (`code` `network_error` or `timeout`), and `#retryable?` for callers who want a single rescue clause backed by introspection. They read `status` and `code`, not the class, so a `DownloadError` with a storage 403 is an `auth_error?`. `#retryable?` is true for a network error, a timeout, a 5xx or a 429, except `QUOTA_EXCEEDED`, `OVERAGE_CAP_EXCEEDED`, `STORAGE_ACCESS_DENIED`, `DOWNLOAD_FAILED`, `invalid_response` and `io_error`.
 
-The SDK's own messages are fixed texts: `Network request failed`, `Request timed out after <ms>ms`, `Failed to download PDF: HTTP <status>`, `Failed to download PDF: network error` or `Failed to download PDF: timeout`, `Invalid response: HTTP <status> body is not JSON`, `Failed to write PDF: <reason>`, `apiKey is required`, `project is required`, and `HTTP <status>` for an error answer whose body is not JSON. For a network error, a timeout or a failed download, `#cause` is the HTTP library's exception; for `invalid_response` the JSON parser's error; for `io_error` the file system's error.
+The SDK's own messages are fixed texts: `Network request failed`, `Request timed out after <ms>ms`, `Failed to download PDF: HTTP <status>`, `Failed to download PDF: network error` or `Failed to download PDF: timeout`, `Invalid response: HTTP <status> body is not JSON`, `Failed to write PDF: <reason>`, `Failed to read file: <reason>`, `apiKey is required`, `project is required`, and `HTTP <status>` for an error answer whose body is not JSON. For a network error, a timeout or a failed download, `#cause` is the HTTP library's exception; for `invalid_response` the JSON parser's error; for `io_error` the file system's error.
 
 ## Framework integrations: `to_payload`
 

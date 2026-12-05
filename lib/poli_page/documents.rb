@@ -1,10 +1,13 @@
 # frozen_string_literal: true
 
+require "digest"
 require "uri"
 
 require_relative "models/document_descriptor"
 require_relative "models/document_preview_result"
+require_relative "models/document_proof"
 require_relative "models/thumbnail"
+require_relative "models/verify_result"
 
 module PoliPage
   module Resources
@@ -94,7 +97,107 @@ module PoliPage
         nil
       end
 
+      # GET /v1/documents/:id/proof - the proof of the document's generation
+      # and the same payload signed by Poli Page as a compact JWS (ES256).
+      # Unlike the other documents methods it also answers for a deleted or
+      # expired document (`proof.document.state`). The SDK does not verify
+      # the signature and validates no value: `type`, `version` and `state`
+      # come back as the API sent them. To verify the JWS offline, fetch
+      # `/.well-known/jwks.json` and use a JOSE library.
+      #
+      # @param id [String] the document id
+      # @return   [PoliPage::DocumentProofResult] `{ proof:, jws: }`
+      # @raise    [PoliPage::NotFoundError] on 404 `PROOF_NOT_AVAILABLE` (no hash recorded) or `DOCUMENT_NOT_FOUND`
+      # @raise    [PoliPage::APIError]      on 503 `PROOF_SIGNING_UNAVAILABLE` (retried like any 5xx)
+      #
+      # @example
+      #   result = client.documents.proof("doc_abc123")
+      #   puts result.proof.hashes.pdf_sha256
+      def proof(id)
+        PoliPage::DocumentProofResult.from_wire(@client.execute_get("#{path_for(id)}/proof"))
+      end
+
+      # POST /v1/integrity/verify - the documents of the key's organization,
+      # environment and project scope whose PDF has this SHA-256, newest
+      # first. No match is an empty list, never an error. The hash is sent as
+      # given: a value that is not 64 lowercase hex characters gets the API's
+      # `400 VALIDATION_ERROR`.
+      #
+      # @param sha256 [String] 64 lowercase hex characters
+      # @return       [PoliPage::VerifyResult] `{ matches: }`
+      # @raise        [PoliPage::ValidationError] on 400
+      #
+      # @example
+      #   result = client.documents.verify("ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad")
+      #   puts result.matches.map(&:document_id)
+      def verify(sha256)
+        parsed = @client.execute_post(Internal::Constants::PATH_INTEGRITY_VERIFY, body: { sha256: sha256 })
+        PoliPage::VerifyResult.from_wire(parsed)
+      end
+
+      # Hashes `bytes` with SHA-256 here, then calls {#verify}. The bytes are
+      # never uploaded; exactly the bytes of the String are hashed, whatever
+      # its encoding.
+      #
+      # @param bytes [String] the PDF bytes
+      # @return      [PoliPage::VerifyResult]
+      #
+      # @example
+      #   result = client.documents.verify_bytes(File.binread("invoice.pdf"))
+      def verify_bytes(bytes)
+        verify(Digest::SHA256.hexdigest(bytes))
+      end
+
+      # Hashes the file at `path` with SHA-256, read in chunks and never
+      # whole into memory, then calls {#verify}. The file is never uploaded.
+      # Only a regular file is read (a link to one is followed): the check
+      # comes before the file is opened, so a FIFO cannot block it.
+      #
+      # @param path [String, Pathname]
+      # @return     [PoliPage::VerifyResult]
+      # @raise      [PoliPage::FileReadError] `io_error` when the file cannot be read (missing, a directory or
+      #   another file that is not a regular file, unreadable): message `Failed to read file: <reason>`, the Ruby
+      #   error as `cause`, no status, never retried, no request sent
+      #
+      # @example
+      #   result = client.documents.verify_file("invoice.pdf")
+      #   puts result.matches.empty? ? "not issued by Poli Page" : "issued by Poli Page"
+      def verify_file(path)
+        verify(hash_file(path))
+      end
+
       private
+
+      # Bytes read at a time when hashing a file.
+      HASH_CHUNK_BYTES = 65_536
+      private_constant :HASH_CHUNK_BYTES
+
+      # Errors of the file system: `Errno::*` and Ruby's own `IOError`.
+      FILE_READ_ERRORS = [SystemCallError, ::IOError].freeze
+      private_constant :FILE_READ_ERRORS
+
+      # SHA-256 of the regular file at `path`, as lowercase hex. The file's
+      # attributes are read first (`File.stat` follows links) and anything
+      # but a regular file is refused before it is opened, as a FIFO would
+      # block the open.
+      def hash_file(path)
+        digest = Digest::SHA256.new
+        file_read do
+          raise ::IOError, "#{path}: not a regular file" unless File.stat(path).file?
+
+          File.open(path, "rb") do |io|
+            chunk = +""
+            digest << chunk while io.read(HASH_CHUNK_BYTES, chunk)
+          end
+        end
+        digest.hexdigest
+      end
+
+      def file_read
+        yield
+      rescue *FILE_READ_ERRORS => e
+        raise PoliPage::FileReadError.new(cause: e)
+      end
 
       # Net::HTTP hands the body over as binary. Read it in the `charset` of
       # its `Content-Type` (UTF-8, what the API sends, when there is none or

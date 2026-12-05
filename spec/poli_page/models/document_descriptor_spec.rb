@@ -9,6 +9,7 @@ RSpec.describe PoliPage::DocumentDescriptor do
       environment: "live", api_key_id: "key_live_abc",
       format: "A4", orientation: "portrait", locale: "en-US",
       page_count: 2, size_bytes: 38_421,
+      sha256: "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad",
       created_at: "2026-04-30T19:45:22Z",
       metadata: {}, expires_at: "2026-04-30T20:00:22Z",
       presigned_pdf_url: "https://s3.example/presigned/x.pdf",
@@ -25,6 +26,25 @@ RSpec.describe PoliPage::DocumentDescriptor do
 
   it "is frozen" do
     expect(described_class.new(**fields)).to be_frozen
+  end
+
+  describe ".from_wire" do
+    let(:wire) { fields.except(:_client, :sha256) }
+
+    it "reads a null sha256" do
+      expect(described_class.from_wire(wire.merge(sha256: nil), client: nil).sha256).to be_nil
+    end
+
+    it "reads a body with no sha256 key (an API older than 0.19) as a nil sha256" do
+      expect(described_class.from_wire(wire, client: nil).sha256).to be_nil
+    end
+
+    it "reads the sha256 the API sends, placed after size_bytes" do
+      descriptor = described_class.from_wire(wire.merge(sha256: "ab" * 32), client: nil)
+      expect(descriptor.sha256).to eq("ab" * 32)
+      members = described_class.members
+      expect(members[members.index(:size_bytes) + 1]).to eq(:sha256)
+    end
   end
 
   it "has no version field" do

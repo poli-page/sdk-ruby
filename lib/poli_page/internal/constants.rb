@@ -8,8 +8,9 @@ module PoliPage
     # outside the gem (no semver protection).
     module Constants
       # API paths (relative to the configured base URL).
-      PATH_RENDER          = "/v1/render"
-      PATH_DOCUMENTS       = "/v1/documents"
+      PATH_RENDER           = "/v1/render"
+      PATH_DOCUMENTS        = "/v1/documents"
+      PATH_INTEGRITY_VERIFY = "/v1/integrity/verify"
 
       # Defaults (in seconds where applicable — Ruby's `Kernel#sleep`,
       # `Net::HTTP#open_timeout`, etc. all use seconds).
@@ -26,7 +27,7 @@ module PoliPage
 
       # SDK codes never retried and never `retryable?`: the presigned-URL
       # download, a 2xx whose body is not JSON (whatever answered it will
-      # answer the same again) and a file that cannot be written.
+      # answer the same again) and a file that cannot be written or read.
       NEVER_RETRIED_SDK_CODES = %w[DOWNLOAD_FAILED invalid_response io_error].freeze
 
       # SDK error messages: exact texts of sdk-specification.md §8.3, the same
@@ -39,6 +40,7 @@ module PoliPage
       MESSAGE_DOWNLOAD_FAILED_TIMEOUT = "Failed to download PDF: timeout"
       MESSAGE_INVALID_RESPONSE        = "Invalid response: HTTP %<status>d body is not JSON"
       MESSAGE_IO_ERROR                = "Failed to write PDF: %<reason>s"
+      MESSAGE_IO_READ_ERROR           = "Failed to read file: %<reason>s"
       MESSAGE_PROJECT_REQUIRED        = "project is required"
 
       # Header names (lowercase form — Net::HTTP normalises to lowercase on

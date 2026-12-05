@@ -69,6 +69,22 @@ RSpec.describe "PoliPage::Client#documents.* (integration)" do
     expect(thumbs.first.data).to be_a(String)
   end
 
+  it "documents.proof returns the recorded hash of the render and a three-part JWS" do
+    result = client.documents.proof(descriptor.document_id)
+    expect(result).to be_a(PoliPage::DocumentProofResult)
+    expect(result.proof.hashes.pdf_sha256).to eq(descriptor.sha256)
+    expect(result.jws.split(".").size).to eq(3)
+  end
+
+  it "documents.verify_bytes finds the render by the hash of its PDF" do
+    result = client.documents.verify_bytes(descriptor.download_pdf)
+    expect(result.matches.map(&:document_id)).to include(descriptor.document_id)
+  end
+
+  it "documents.verify has no match for a hash that no PDF has" do
+    expect(client.documents.verify("0" * 64).matches).to eq([])
+  end
+
   it "documents.delete removes the document and is idempotent" do
     id = descriptor.document_id
     expect(client.documents.delete(id)).to be_nil
