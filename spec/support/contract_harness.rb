@@ -25,6 +25,7 @@ module PoliPageContract
   # The normalizations this harness applies; each must be in `policy.normalizations`.
   NORMALIZATIONS_USED = %w[
     N-STATUS-NULL N-REQID-NULL N-BYTES N-DELETE-NULL N-THUMBS-ARRAY N-PREVIEW N-DESCRIPTOR N-DURATION-MS
+    N-PROOF N-VERIFY
   ].freeze
 
   # The loaded contract and the skip list, as the spec reads them.

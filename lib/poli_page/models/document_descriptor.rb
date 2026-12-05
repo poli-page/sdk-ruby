@@ -21,12 +21,19 @@ module PoliPage
     :locale,             # nullable
     :page_count,
     :size_bytes,
+    :sha256,
     :created_at,         # ISO 8601 String — not parsed (no extra deps)
     :metadata,           # Hash with the API's String keys, exactly as stored; nil → {}
     :presigned_pdf_url,
     :expires_at,         # ISO 8601 String
     :_client             # SDK back-reference; not part of the wire shape
   ) do
+    # `sha256` is optional so code that builds a descriptor without it (written
+    # before 0.19, or reading an API that does not send it) keeps working.
+    def initialize(sha256: nil, **rest)
+      super
+    end
+
     # Fetch the PDF bytes from `presigned_pdf_url`. The URL has a ~15-minute
     # TTL — if it expired, call `client.documents.get(document_id)` to
     # refresh and retry.
@@ -61,6 +68,7 @@ module PoliPage
     # @return [PoliPage::DocumentDescriptor]
     def from_wire(parsed, client:)
       fields = parsed.slice(*members)
+      fields[:sha256] = parsed[:sha256] # a body without the key (API older than 0.19) reads as nil
       fields[:metadata] ||= {}
       fields[:_client] = client
       new(**fields)

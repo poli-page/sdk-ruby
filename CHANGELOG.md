@@ -10,6 +10,24 @@ Breaking releases (minor bumps while on 0.x) are summarized in
 
 ## [Unreleased]
 
+### Added
+
+- `PoliPage::DocumentDescriptor#sha256`: the SHA-256 of the PDF (hex), `nil` when the API does not send it
+  (an API older than 0.19). Placed after `size_bytes`.
+- `client.documents.proof(id)` returns a `PoliPage::DocumentProofResult` (`proof`, `jws`) with the proof of a
+  document's generation and the same payload signed as a compact JWS. The SDK does not verify the signature.
+- `client.documents.verify(sha256)` returns a `PoliPage::VerifyResult` listing the documents whose PDF has the
+  hash, and `verify_bytes(bytes)` and `verify_file(path)` hash locally (the file is read in chunks, never
+  uploaded) and call it.
+- `PoliPage::FileReadError` (`io_error`, `Failed to read file: <reason>`): `verify_file` could not read the file.
+  No status, never retried, no request sent.
+- Known API codes `PROOF_NOT_AVAILABLE` (404) and `PROOF_SIGNING_UNAVAILABLE` (503, retried) in
+  `PoliPage::ErrorCodes`.
+
+### Changed
+
+- CI and release workflows pin the API contract v0.19.0-dev.2.
+
 ## [0.18.0] - 2026-12-04
 
 ### Added

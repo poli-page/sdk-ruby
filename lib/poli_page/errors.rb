@@ -169,7 +169,8 @@ module PoliPage
 
   # `invalid_response`: a 2xx answer whose body is not JSON, from a method
   # that expects JSON (the API call of `render.document`, `render.pdf` and
-  # `render.pdf_stream`, `documents.get`, `documents.thumbnails`). Such a body
+  # `render.pdf_stream`, `documents.get`, `documents.thumbnails`, `documents.proof`,
+  # `documents.verify`). Such a body
   # comes from something between the SDK and the API, such as a proxy or a
   # captive portal. `status` is the real 2xx and `request_id` the answer's
   # `x-request-id`; the JSON parser's error is {#cause}. Never retried.
@@ -194,6 +195,18 @@ module PoliPage
   class FileWriteError < Error
     def initialize(cause:)
       super(format(Internal::Constants::MESSAGE_IO_ERROR, reason: cause.message),
+            code: "io_error", status: nil, request_id: nil, cause: cause)
+    end
+  end
+
+  # `io_error`: `documents.verify_file` could not read the file (a path that
+  # does not exist, a directory or another file that is not a regular file,
+  # a file it may not read, or a read that failed). Message `Failed to read
+  # file: <reason>`, `<reason>` being the Ruby error's own message; that
+  # error is {#cause}. No status, never retried, and no request is sent.
+  class FileReadError < Error
+    def initialize(cause:)
+      super(format(Internal::Constants::MESSAGE_IO_READ_ERROR, reason: cause.message),
             code: "io_error", status: nil, request_id: nil, cause: cause)
     end
   end
@@ -233,6 +246,7 @@ module PoliPage
     PROJECT_NOT_IN_ENVIRONMENT    = "PROJECT_NOT_IN_ENVIRONMENT"    # 404
     TEMPLATE_NOT_FOUND            = "TEMPLATE_NOT_FOUND"            # 404
     DOCUMENT_NOT_FOUND            = "DOCUMENT_NOT_FOUND"            # 404
+    PROOF_NOT_AVAILABLE           = "PROOF_NOT_AVAILABLE"           # 404
     DOCUMENT_GONE                 = "DOCUMENT_GONE"                 # 410
     ORGANIZATION_PURGED           = "ORGANIZATION_PURGED"           # 410
     RENDER_BODY_TOO_LARGE         = "RENDER_BODY_TOO_LARGE"         # 413
@@ -244,6 +258,7 @@ module PoliPage
     STORAGE_ACCESS_DENIED         = "STORAGE_ACCESS_DENIED"         # 502
     PUBLISH_IN_PROGRESS           = "PUBLISH_IN_PROGRESS"           # 503
     ORGANIZATION_MIGRATING        = "ORGANIZATION_MIGRATING"        # 503
+    PROOF_SIGNING_UNAVAILABLE     = "PROOF_SIGNING_UNAVAILABLE"     # 503
     RENDER_TIMEOUT                = "RENDER_TIMEOUT"                # 504
   end
 end

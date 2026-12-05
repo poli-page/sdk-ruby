@@ -7,6 +7,10 @@ module PoliPage
       def preview: (String id) -> PoliPage::DocumentPreviewResult
       def thumbnails: (String id, **untyped options) -> Array[PoliPage::Thumbnail]
       def delete: (String id) -> nil
+      def proof: (String id) -> PoliPage::DocumentProofResult
+      def verify: (String sha256) -> PoliPage::VerifyResult
+      def verify_bytes: (String bytes) -> PoliPage::VerifyResult
+      def verify_file: (String | Pathname path) -> PoliPage::VerifyResult
     end
   end
 end

@@ -65,6 +65,10 @@ module PoliPage
     def initialize: (cause: Exception) -> void
   end
 
+  class FileReadError < Error
+    def initialize: (cause: Exception) -> void
+  end
+
   class InternalError < Error
     def initialize: (String message, ?status: Integer?, ?cause: Exception?) -> void
   end
@@ -106,5 +110,7 @@ module PoliPage
     PUBLISH_IN_PROGRESS: String
     ORGANIZATION_MIGRATING: String
     RENDER_TIMEOUT: String
+    PROOF_NOT_AVAILABLE: String
+    PROOF_SIGNING_UNAVAILABLE: String
   end
 end
