@@ -10,6 +10,8 @@ Breaking releases (minor bumps while on 0.x) are summarized in
 
 ## [Unreleased]
 
+## [0.19.0] - 2026-12-05
+
 ### Added
 
 - `PoliPage::DocumentDescriptor#sha256`: the SHA-256 of the PDF (hex), `nil` when the API does not send it
@@ -26,7 +28,7 @@ Breaking releases (minor bumps while on 0.x) are summarized in
 
 ### Changed
 
-- CI and release workflows pin the API contract v0.19.0-dev.2.
+- CI and release workflows pin the API contract v0.19.0.
 
 ## [0.18.0] - 2026-12-04
 
