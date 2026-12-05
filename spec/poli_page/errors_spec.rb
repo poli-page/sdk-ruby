@@ -172,7 +172,8 @@ RSpec.describe PoliPage::Error do
       errors = [
         PoliPage::ConnectionError.new, PoliPage::TimeoutError.new(timeout: 1),
         PoliPage::DownloadError.new(status: 403), PoliPage::InvalidResponseError.new(status: 200),
-        PoliPage::FileWriteError.new(cause: Errno::ENOSPC.new), PoliPage::InvalidOptionsError.new("apiKey is required")
+        PoliPage::FileWriteError.new(cause: Errno::ENOSPC.new), PoliPage::FileReadError.new(cause: Errno::ENOENT.new),
+        PoliPage::InvalidOptionsError.new("apiKey is required")
       ]
       expect(errors.map { |e| e.to_payload.keys }.uniq).to eq([%i[code message status requestId]])
     end
@@ -227,6 +228,15 @@ RSpec.describe PoliPage::Error do
       expect(err.retryable?).to be false
     end
 
+    it "FileReadError carries code 'io_error', no status, the Ruby error's text and the error as cause" do
+      cause = Errno::ENOENT.new("/tmp/in.pdf")
+      err = PoliPage::FileReadError.new(cause: cause)
+      expect([err.code, err.status, err.request_id]).to eq(["io_error", nil, nil])
+      expect(err.message).to eq("Failed to read file: #{cause.message}")
+      expect(err.cause).to be(cause)
+      expect([err.retryable?, err.to_payload[:status]]).to eq([false, nil])
+    end
+
     it "DownloadError with timeout: true has the timeout message, no status, and is never retryable" do
       err = PoliPage::DownloadError.new(timeout: true)
       expect([err.code, err.status, err.message]).to eq(["DOWNLOAD_FAILED", nil, "Failed to download PDF: timeout"])
@@ -237,17 +247,17 @@ RSpec.describe PoliPage::Error do
 end
 
 RSpec.describe PoliPage::ErrorCodes do
-  it "exposes the 36 known API codes" do
+  it "exposes the 38 known API codes" do
     expected = %w[
       MISSING_API_KEY INVALID_API_KEY API_KEY_EXPIRED PROJECT_OUT_OF_SCOPE ORGANIZATION_CANCELLED ORGANIZATION_PURGED
       FORBIDDEN VALIDATION_ERROR MISSING_DATA MISSING_TEMPLATE_SLUG
-      PROJECT_REQUIRED_FOR_DOCUMENT NOT_FOUND DOCUMENT_NOT_FOUND QUOTA_EXCEEDED
-      OVERAGE_CAP_EXCEEDED INTERNAL_ERROR
+      PROJECT_REQUIRED_FOR_DOCUMENT NOT_FOUND DOCUMENT_NOT_FOUND QUOTA_EXCEEDED OVERAGE_CAP_EXCEEDED INTERNAL_ERROR
       PUBLISH_IN_PROGRESS ENVIRONMENT_MISMATCH PROJECT_NOT_IN_ENVIRONMENT
       TEMPLATE_NOT_FOUND DOCUMENT_GONE ENVIRONMENT_PROTECTED ORGANIZATION_PAYMENT_GRACE
       EMPTY_DOCUMENT STORAGE_ACCESS_DENIED ORGANIZATION_MIGRATING PROJECT_NOT_FOUND
       TEMPLATE_ERROR TEMPLATE_UNSAFE THUMBNAILS_NOT_AVAILABLE RATE_LIMIT_EXCEEDED RENDER_BODY_TOO_LARGE
-      DOCUMENT_TOO_LARGE RENDER_TIMEOUT PROJECT_ROLE_REQUIRED PROJECT_ACCESS_REQUIRES_PRO
+      DOCUMENT_TOO_LARGE RENDER_TIMEOUT PROJECT_ROLE_REQUIRED PROJECT_ACCESS_REQUIRES_PRO PROOF_NOT_AVAILABLE
+      PROOF_SIGNING_UNAVAILABLE
     ]
     expected.each do |name|
       expect(described_class.const_get(name)).to eq(name)

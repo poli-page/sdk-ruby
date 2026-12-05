@@ -28,6 +28,8 @@ RSpec.shared_examples "the API contract file" do
     expect(errors.dig("DOWNLOAD_FAILED", "message")).to eq(constants::MESSAGE_DOWNLOAD_FAILED.sub("%<status>d",
                                                                                                   "{status}"))
     expect(errors.dig("DOWNLOAD_FAILED", "networkMessage")).to eq(constants::MESSAGE_DOWNLOAD_FAILED_NETWORK)
+    expect(errors.dig("io_error", "message")).to eq(constants::MESSAGE_IO_ERROR.sub("%<reason>s", "{reason}"))
+    expect(errors.dig("io_error", "readMessage")).to eq(constants::MESSAGE_IO_READ_ERROR.sub("%<reason>s", "{reason}"))
     expect(errors.dig("PROJECT_REQUIRED_FOR_DOCUMENT", "message")).to eq(constants::MESSAGE_PROJECT_REQUIRED)
   end
 

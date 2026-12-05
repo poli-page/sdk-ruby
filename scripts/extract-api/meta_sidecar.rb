@@ -20,6 +20,10 @@ module MetaSidecar
         { slug: "documents-preview",    name: "client.documents.preview" },
         { slug: "documents-thumbnails", name: "client.documents.thumbnails" },
         { slug: "documents-delete",     name: "client.documents.delete" },
+        { slug: "documents-proof",      name: "client.documents.proof" },
+        { slug: "documents-verify",     name: "client.documents.verify" },
+        { slug: "documents-verify-bytes", name: "client.documents.verify_bytes" },
+        { slug: "documents-verify-file", name: "client.documents.verify_file" },
         { slug: "render-to-file",       name: "client.render_to_file" }
       ],
       errors: [
@@ -28,7 +32,7 @@ module MetaSidecar
         "PoliPage::RateLimitError", "PoliPage::APIError",
         "PoliPage::InvalidOptionsError", "PoliPage::ConnectionError",
         "PoliPage::TimeoutError", "PoliPage::DownloadError", "PoliPage::InvalidResponseError",
-        "PoliPage::FileWriteError", "PoliPage::InternalError"
+        "PoliPage::FileWriteError", "PoliPage::FileReadError", "PoliPage::InternalError"
       ].map { |c| { code: c } }
     }
   end

@@ -12,12 +12,33 @@ module PoliPageContract
       "projectSlug" => :project_slug, "templateId" => :template_id, "templateSlug" => :template_slug,
       "environment" => :environment, "apiKeyId" => :api_key_id, "format" => :format,
       "orientation" => :orientation, "locale" => :locale, "pageCount" => :page_count,
-      "sizeBytes" => :size_bytes, "createdAt" => :created_at, "metadata" => :metadata,
+      "sizeBytes" => :size_bytes, "sha256" => :sha256, "createdAt" => :created_at, "metadata" => :metadata,
       "presignedPdfUrl" => :presigned_pdf_url, "expiresAt" => :expires_at
     }.freeze
 
     THUMBNAIL_FIELDS = {
       "page" => :page, "width" => :width, "height" => :height, "contentType" => :content_type, "data" => :data
+    }.freeze
+
+    # sdk-specification.md §7.7 and §7.8 (N-PROOF, N-VERIFY): wire name to reader.
+    PROOF_FIELDS = {
+      "iss" => :iss, "iat" => :iat, "type" => :type, "version" => :version, "engineVersion" => :engine_version
+    }.freeze
+
+    PROOF_DOCUMENT_FIELDS = {
+      "id" => :id, "organizationId" => :organization_id, "projectId" => :project_id,
+      "projectSlug" => :project_slug, "templateSlug" => :template_slug, "environment" => :environment,
+      "createdAt" => :created_at, "pageCount" => :page_count, "sizeBytes" => :size_bytes,
+      "format" => :format, "state" => :state
+    }.freeze
+
+    PROOF_HASHES_FIELDS = {
+      "pdfSha256" => :pdf_sha256, "dataSha256" => :data_sha256, "bundleHash" => :bundle_hash
+    }.freeze
+
+    MATCH_FIELDS = {
+      "documentId" => :document_id, "projectSlug" => :project_slug, "templateSlug" => :template_slug,
+      "environment" => :environment, "createdAt" => :created_at, "state" => :state
     }.freeze
 
     UUID_V4 = /\A[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\z/
@@ -166,6 +187,8 @@ module PoliPageContract
       "documents.thumbnails" => lambda do |client, args|
         thumbnails(client.documents.thumbnails(string_arg(args, 0), **kwargs(args, 1)))
       end,
+      "documents.proof" => ->(client, args) { proof(client.documents.proof(string_arg(args, 0))) },
+      "documents.verify" => ->(client, args) { verify_result(client.documents.verify(string_arg(args, 0))) },
       "documents.delete" => lambda do |client, args|
         client.documents.delete(string_arg(args, 0))
         nil # N-DELETE-NULL
@@ -204,6 +227,21 @@ module PoliPageContract
     # N-PREVIEW.
     def preview(value)
       { "html" => value.html, "pageCount" => value.page_count }
+    end
+
+    # N-PROOF: `{ proof, jws }` with the §7.7 fields only.
+    def proof(value)
+      payload = value.proof
+      body = PROOF_FIELDS.transform_values { |reader| payload.public_send(reader) }
+      body["document"] = PROOF_DOCUMENT_FIELDS.transform_values { |reader| payload.document.public_send(reader) }
+      body["hashes"] = PROOF_HASHES_FIELDS.transform_values { |reader| payload.hashes.public_send(reader) }
+      { "proof" => body, "jws" => value.jws }
+    end
+
+    # N-VERIFY: `{ matches }` with the §7.8 fields only.
+    def verify_result(value)
+      matches = value.matches.map { |match| MATCH_FIELDS.transform_values { |reader| match.public_send(reader) } }
+      { "matches" => matches }
     end
 
     # N-THUMBS-ARRAY: the SDK already returns the unwrapped array.

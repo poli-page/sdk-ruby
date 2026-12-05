@@ -185,6 +185,33 @@ bounds the download: the whole download for `download_pdf` and
 chunk, for `render.pdf_stream` and `render_to_file`. Past it, `DownloadError` has the message
 `Failed to download PDF: timeout`.
 
+## Document integrity
+
+Every stored document carries the SHA-256 of its PDF (`doc.sha256`, nil for
+a document rendered by an API older than 0.19). Two kinds of call build on it:
+
+```ruby
+# The proof of a document's generation, and the same payload signed (JWS)
+result = client.documents.proof(doc.document_id)
+result.proof.hashes.pdf_sha256 # => "ba7816bf..."
+result.jws                     # => "eyJhbGci...", three dot-separated parts
+
+# Did Poli Page render this PDF? The file is hashed here, never uploaded.
+found = client.documents.verify_file("invoice.pdf")
+found.matches.map(&:document_id)
+```
+
+`proof` also answers for a deleted or expired document (`proof.document.state`
+is `available`, `deleted` or `expired` today, an open set). The SDK does not
+verify the signature: to check `jws` offline, fetch
+`/.well-known/jwks.json` and use a JOSE library (the algorithm is ES256).
+`verify_file(path)` hashes a regular file in chunks, `verify_bytes(bytes)`
+hashes a String, and `verify(sha256)` takes a hash you computed yourself; each
+answers with the documents of your key's scope whose PDF has that hash, newest
+first (an empty list when none does). A file that cannot be read raises
+`PoliPage::FileReadError` (code `io_error`, message `Failed to read file: <reason>`)
+before any request.
+
 ## Authentication & environments
 
 An API key belongs to exactly one environment of your organization, and its
@@ -225,6 +252,10 @@ through as a `Bearer` token and does not check its format.
 | `client.documents.preview(id)`                  | `PoliPage::DocumentPreviewResult`  | Stored document's paginated HTML                    |
 | `client.documents.thumbnails(id, **opts)`       | `Array<PoliPage::Thumbnail>`       | Page thumbnails (JPEG/PNG/WebP, base64)             |
 | `client.documents.delete(id)`                   | `nil`                              | Soft-delete a stored document (idempotent)          |
+| `client.documents.proof(id)`                    | `PoliPage::DocumentProofResult`    | The document's proof and its signed JWS             |
+| `client.documents.verify(sha256)`               | `PoliPage::VerifyResult`           | The documents whose PDF has this SHA-256            |
+| `client.documents.verify_bytes(bytes)`          | `PoliPage::VerifyResult`           | Hash the bytes here, then `verify`                  |
+| `client.documents.verify_file(path)`            | `PoliPage::VerifyResult`           | Hash the file here (chunked), then `verify`         |
 | `client.render_to_file(path, **input)`          | `nil`                              | Render and stream to disk                           |
 
 ## Configuration

@@ -4,6 +4,10 @@
 # behind `client.documents`; methods accept positional `id` first (URL path
 # fragment), followed by kwargs as needed.
 
+require "fileutils"
+require "tmpdir"
+require "timeout"
+
 RSpec.describe PoliPage::Resources::Documents do
   let(:client) { PoliPage::Client.new(api_key: "pp_sandbox_abc", max_retries: 0) }
   let(:descriptor_json) { DocumentDescriptorJSON.build }
@@ -214,6 +218,188 @@ RSpec.describe PoliPage::Resources::Documents do
       expect(client.documents.delete("doc_abc")).to be_nil
       expect(client.documents.delete("doc_abc")).to be_nil
       expect(stub).to have_been_requested.twice
+    end
+  end
+
+  describe "document integrity" do
+    def verify_url = "https://api.poli.page/v1/integrity/verify"
+    def abc_sha256 = "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
+    def empty_sha256 = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+
+    def matches_json
+      JSON.generate(matches: [{ documentId: "doc_abc", projectSlug: "billing", templateSlug: nil,
+                                environment: "sandbox", createdAt: "2026-12-04T09:00:00Z",
+                                state: "deleted", extra: 1 }])
+    end
+
+    def stub_verify(hash)
+      stub_request(:post, verify_url).with { |req| JSON.parse(req.body) == { "sha256" => hash } }
+                                     .to_return(status: 200, body: matches_json)
+    end
+
+    describe "#proof" do
+      def proof_json
+        JSON.generate(
+          jws: "a.b.c",
+          proof: { iss: "https://api.poli.page", iat: 1_796_380_000, type: "poli-page.document-proof",
+                   version: 2, seal: { day: "2026-12-04" }, engineVersion: nil,
+                   document: { id: "doc_abc", organizationId: "org_1", projectId: nil, projectSlug: nil,
+                               templateSlug: nil, environment: "staging", createdAt: "2026-12-04T09:00:00Z",
+                               pageCount: 2, sizeBytes: 10, format: "A4", state: "sealed", extra: true },
+                   hashes: { pdfSha256: abc_sha256, dataSha256: nil, bundleHash: nil } }
+        )
+      end
+
+      it "GETs /v1/documents/:id/proof without an Idempotency-Key and returns a DocumentProofResult" do
+        stub = stub_request(:get, "https://api.poli.page/v1/documents/doc%20abc/proof")
+               .with { |req| !req.headers.key?("Idempotency-Key") }
+               .to_return(status: 200, body: proof_json)
+        result = client.documents.proof("doc abc")
+        expect(result).to be_a(PoliPage::DocumentProofResult)
+        expect(result.jws).to eq("a.b.c")
+        expect(result.proof).to be_a(PoliPage::DocumentProof)
+        expect(result.proof.document).to be_a(PoliPage::DocumentProofDocument)
+        expect(result.proof.hashes).to be_a(PoliPage::DocumentProofHashes)
+        expect(stub).to have_been_requested
+      end
+
+      it "returns an unknown state, type, version and environment unchanged and drops unknown fields" do
+        stub_request(:get, "https://api.poli.page/v1/documents/doc_abc/proof")
+          .to_return(status: 200, body: proof_json)
+        proof = client.documents.proof("doc_abc").proof
+        expect([proof.version, proof.document.state, proof.document.environment]).to eq([2, "sealed", "staging"])
+        expect(proof.to_h.keys).to eq(PoliPage::DocumentProof.members)
+        expect(proof.document.to_h.keys).to eq(PoliPage::DocumentProofDocument.members)
+        expect(proof.engine_version).to be_nil
+        expect(proof.hashes.pdf_sha256).to eq(abc_sha256)
+      end
+
+      it "raises invalid_response on a 200 whose body is not JSON" do
+        stub_request(:get, "https://api.poli.page/v1/documents/doc_abc/proof")
+          .to_return(status: 200, body: "not json")
+        expect { client.documents.proof("doc_abc") }
+          .to raise_error(PoliPage::InvalidResponseError) { |e|
+            expect([e.code, e.retryable?]).to eq(["invalid_response", false])
+          }
+      end
+    end
+
+    describe "#verify" do
+      it "POSTs the hash as given and returns a VerifyResult of IntegrityMatch" do
+        stub = stub_verify("ABC")
+        result = client.documents.verify("ABC")
+        expect(result).to be_a(PoliPage::VerifyResult)
+        match = result.matches.first
+        expect(match).to be_a(PoliPage::IntegrityMatch)
+        expect([match.document_id, match.template_slug, match.state]).to eq(["doc_abc", nil, "deleted"])
+        expect(match.to_h.keys).to eq(PoliPage::IntegrityMatch.members)
+        expect(stub).to have_been_requested
+      end
+
+      it "raises invalid_response on a 200 whose body is not JSON" do
+        stub_request(:post, verify_url).to_return(status: 200, body: "not json")
+        expect { client.documents.verify(abc_sha256) }
+          .to raise_error(PoliPage::InvalidResponseError) { |e|
+            expect([e.code, e.retryable?]).to eq(["invalid_response", false])
+          }
+      end
+
+      it "sends an Idempotency-Key" do
+        stub = stub_request(:post, verify_url)
+               .with { |req| req.headers["Idempotency-Key"].to_s.match?(/\A[0-9a-f-]{36}\z/) }
+               .to_return(status: 200, body: '{"matches":[]}')
+        expect(client.documents.verify(abc_sha256).matches).to eq([])
+        expect(stub).to have_been_requested
+      end
+    end
+
+    describe "#verify_bytes" do
+      it "sends the SHA-256 of the bytes" do
+        stub = stub_verify(abc_sha256)
+        expect(client.documents.verify_bytes("abc").matches.size).to eq(1)
+        expect(stub).to have_been_requested
+      end
+
+      it "sends the SHA-256 of zero bytes" do
+        stub = stub_verify(empty_sha256)
+        client.documents.verify_bytes("")
+        expect(stub).to have_been_requested
+      end
+
+      it "hashes exactly the slice it is given" do
+        stub = stub_verify(abc_sha256)
+        client.documents.verify_bytes("xxabcyy".byteslice(2, 3))
+        expect(stub).to have_been_requested
+      end
+    end
+
+    describe "#verify_file" do
+      let(:dir) { Dir.mktmpdir("poli-page-verify") }
+
+      after { FileUtils.remove_entry(dir) }
+
+      def read_failure(path)
+        client.documents.verify_file(path)
+        nil
+      rescue PoliPage::FileReadError => e
+        e
+      end
+
+      def expect_read_failure(path)
+        stub = stub_request(:post, verify_url)
+        error = read_failure(path)
+        expect(error).to be_a(PoliPage::FileReadError)
+        expect_io_error(error)
+        expect(stub).not_to have_been_requested
+        error
+      end
+
+      def expect_io_error(error)
+        expect([error.code, error.status, error.request_id, error.retryable?]).to eq(["io_error", nil, nil, false])
+        expect(error.message).to start_with("Failed to read file: ")
+      end
+
+      it "sends the SHA-256 of the file, from a String or a Pathname path" do
+        path = File.join(dir, "abc.pdf")
+        File.binwrite(path, "abc")
+        stub = stub_verify(abc_sha256)
+        expect(client.documents.verify_file(path).matches.size).to eq(1)
+        expect(client.documents.verify_file(Pathname(path)).matches.size).to eq(1)
+        expect(stub).to have_been_requested.twice
+      end
+
+      it "reads a file larger than one chunk" do
+        path = File.join(dir, "big.bin")
+        File.binwrite(path, "a" * 300_000)
+        stub = stub_verify(Digest::SHA256.hexdigest("a" * 300_000))
+        client.documents.verify_file(path)
+        expect(stub).to have_been_requested
+      end
+
+      it "raises io_error for a file that does not exist, with the OS error as cause, and sends no request" do
+        expect(expect_read_failure(File.join(dir, "missing.pdf")).cause).to be_a(Errno::ENOENT)
+      end
+
+      it "raises io_error for a directory, and sends no request" do
+        stub = stub_request(:post, verify_url)
+        expect { client.documents.verify_file(dir) }
+          .to raise_error(PoliPage::FileReadError, "Failed to read file: #{dir}: not a regular file")
+        expect(stub).not_to have_been_requested
+      end
+
+      it "raises io_error for a FIFO without blocking, and sends no request", skip: Gem.win_platform? do
+        fifo = File.join(dir, "pipe")
+        File.mkfifo(fifo)
+        error = Timeout.timeout(5) { expect_read_failure(fifo) }
+        expect(error.message).to eq("Failed to read file: #{fifo}: not a regular file")
+      end
+
+      it "raises io_error for an unreadable file", skip: Gem.win_platform? || Process.uid.zero? do
+        path = File.join(dir, "locked.pdf")
+        File.binwrite(path, "abc")
+        File.chmod(0o000, path)
+        expect(expect_read_failure(path).cause).to be_a(Errno::EACCES)
+      end
     end
   end
 end

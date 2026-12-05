@@ -14,6 +14,7 @@ module ErrorsPage
     { code: "PoliPage::DownloadError",       when: "`DOWNLOAD_FAILED`: the presigned-URL download failed (`Failed to download PDF: HTTP <status>`, `Failed to download PDF: network error`, or `Failed to download PDF: timeout` when it outlasted `timeout:`). Never retried, whatever the storage status." },
     { code: "PoliPage::InvalidResponseError", when: "`invalid_response`: a 2xx answer whose body is not JSON, usually from a proxy (`Invalid response: HTTP <status> body is not JSON`), with the real 2xx as `status`. Never retried; `to_payload` answers 502." },
     { code: "PoliPage::FileWriteError",      when: "`io_error`: `render_to_file` could not write the file (`Failed to write PDF: <reason>`), the Ruby error as `cause`. No status, never retried; the target file is left untouched." },
+    { code: "PoliPage::FileReadError",       when: "`io_error`: `documents.verify_file` could not read the file (`Failed to read file: <reason>`): a path that does not exist, a directory or another file that is not a regular file, an unreadable file. The Ruby error is `cause`. No status, never retried, no request sent." },
     { code: "PoliPage::InternalError",       when: "Unexpected response shape from the API (a 2xx JSON value that is not an object)." }
   ].freeze
 
@@ -53,6 +54,7 @@ module ErrorsPage
     { code: "PROJECT_NOT_IN_ENVIRONMENT", when: "The project was never published in the key's environment, or was removed from it." },
     { code: "TEMPLATE_NOT_FOUND",         when: "The template is absent from the environment's published copy." },
     { code: "DOCUMENT_NOT_FOUND",         when: "No stored document matches the supplied id." },
+    { code: "PROOF_NOT_AVAILABLE",        when: "documents.proof on a document with no recorded hash (404). Not retried." },
     { code: "DOCUMENT_GONE",              when: "Deleted document, or sandbox document older than 30 days (410)." }
   ].freeze
 
@@ -79,6 +81,7 @@ module ErrorsPage
     { code: "INTERNAL_ERROR",        when: "Unexpected server error. Retryable." },
     { code: "STORAGE_ACCESS_DENIED", when: "The organization's bring-your-own bucket refuses access (502). Not retryable: it lasts until the bucket role is restored." },
     { code: "PUBLISH_IN_PROGRESS",   when: "The project is being published into this environment (503, with Retry-After). Retryable." },
+    { code: "PROOF_SIGNING_UNAVAILABLE", when: "documents.proof could not sign the proof (503). Retryable." },
     { code: "RENDER_TIMEOUT",        when: "The engine's time budget expired (504). Retryable." }
   ].freeze
 

@@ -36,4 +36,5 @@ target :lib do
   library "fileutils"
   library "pathname"
   library "cgi"
+  library "digest"
 end
