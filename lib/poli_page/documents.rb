@@ -135,7 +135,7 @@ module PoliPage
         PoliPage::VerifyResult.from_wire(parsed)
       end
 
-      # Hashes `bytes` with SHA-256 here, then calls {#verify}. The bytes are
+      # Hashes `bytes` with SHA-256 here, then calls `verify`. The bytes are
       # never uploaded; exactly the bytes of the String are hashed, whatever
       # its encoding.
       #
@@ -149,7 +149,7 @@ module PoliPage
       end
 
       # Hashes the file at `path` with SHA-256, read in chunks and never
-      # whole into memory, then calls {#verify}. The file is never uploaded.
+      # whole into memory, then calls `verify`. The file is never uploaded.
       # Only a regular file is read (a link to one is followed): the check
       # comes before the file is opened, so a FIFO cannot block it.
       #

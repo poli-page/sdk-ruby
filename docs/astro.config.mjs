@@ -8,7 +8,9 @@ import {
   polipagePreset,
   enforcePageShape,
   canonicalSlugs,
+  PROFILES,
 } from './src/preset/index.js';
+import { withTheme } from './src/preset/theme/with-theme.js';
 
 // The preset lives at docs/src/preset/. It's vendored from the
 // sdk-docs-preset reference repo; see docs/src/preset/README.md.
@@ -16,6 +18,11 @@ import {
 // components (e.g. `@preset/components/ApiKeyCallout.astro`) and the
 // shared CSS path (`@preset/styles/poli-page.css`).
 const presetRoot = fileURLToPath(new URL('./src/preset', import.meta.url));
+
+// The site has no home page (`/` redirects to Install), but the vendored lint
+// still lists `index.mdx` as a required page. Drop it from the SDK profile here
+// rather than edit the vendored preset; remove this once a preset copy no longer requires it.
+PROFILES.sdk.requiredPages = PROFILES.sdk.requiredPages.filter((page) => page !== 'index.mdx');
 
 // The page-set lint, with the SDK profile (the default). It goes in both places:
 // `markdown.processor` lints `.md` pages, `mdx()` lints `.mdx` pages.
@@ -26,6 +33,8 @@ const lint = [enforcePageShape, canonicalSlugs];
 export default defineConfig({
   site: 'https://poli-page.github.io',
   base: '/sdk-ruby',
+  // The site has no home page: `/` opens on Install.
+  redirects: { '/': '/sdk-ruby/getting-started/install/' },
   vite: {
     resolve: {
       alias: { '@preset': presetRoot },
@@ -36,14 +45,16 @@ export default defineConfig({
   },
   integrations: [
     starlight(
-      polipagePreset({
-        language: 'ruby',
-        repo: 'poli-page/sdk-ruby',
-        package: { kind: 'rubygems', name: 'poli-page' },
-        minRuntime: '3.2',
-      }),
+      withTheme(
+        polipagePreset({
+          language: 'ruby',
+          repo: 'poli-page/sdk-ruby',
+          package: { kind: 'rubygems', name: 'poli-page' },
+          minRuntime: '3.2',
+        }),
+      ),
     ),
     // After starlight(), so Starlight uses this mdx() instead of its own.
-    mdx({ optimize: true, remarkPlugins: lint }),
+    mdx({ optimize: true, gfm: true, remarkPlugins: lint }),
   ],
 });
