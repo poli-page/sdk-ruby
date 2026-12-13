@@ -22,6 +22,6 @@ group :development, :test do
   gem "simplecov-lcov", "~> 0.8", require: false
   gem "steep", "~> 2.0", require: false
   gem "vcr", "~> 6.4"
-  gem "webmock", "~> 4.1"
-  gem "yard", "~> 0.9.46", require: false
+  gem "webmock", "~> 5.0"
+  gem "yard", "~> 0.9.47", require: false
 end
