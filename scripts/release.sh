@@ -16,7 +16,7 @@
 #   - HEAD is exactly `origin/main` (nothing unpushed, nothing behind)
 #   - CHANGELOG.md has a `## [X.Y.Z]` section for the version
 #   - target tag does not yet exist locally or on `origin`
-#   - the API contract pinned in .github/workflows/ci.yml has the version's
+#   - the API contract pinned in api-contract.pin has the version's
 #     major.minor (scripts/check-contract-version.sh)
 #
 # Verify (gates the release on local CI):
@@ -107,10 +107,10 @@ contract_check="$(scripts/check-contract-version.sh "$VERSION" 2>&1)" || fail "$
 ok "$contract_check"
 
 # ─ API contract ──────────────────────────────────────────────────────────
-# The contract version CI pins (poli-page/api-contract action in
-# .github/workflows/ci.yml), read from the workflow so the two never drift.
-CONTRACT_SHA="$(sed -n 's|.*uses: poli-page/api-contract@\([0-9a-f]\{40\}\).*|\1|p' .github/workflows/ci.yml | head -n 1)"
-[[ -n "$CONTRACT_SHA" ]] || fail "no poli-page/api-contract pin found in .github/workflows/ci.yml"
+# The contract version CI pins: api-contract.pin, the file every workflow
+# reads, so the two never drift.
+CONTRACT_SHA="$(sed -n '1s/^\([0-9a-f]\{40\}\) v[0-9][0-9A-Za-z.-]*$/\1/p' api-contract.pin 2>/dev/null || true)"
+[[ -n "$CONTRACT_SHA" ]] || fail "api-contract.pin: the first line must be '<40-hex commit> vX.Y.Z'"
 echo
 say "API contract"
 if [[ -n "${POLI_CONTRACT:-}" ]]; then

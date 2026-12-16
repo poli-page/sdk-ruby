@@ -43,7 +43,7 @@ Run all of the above before pushing — `scripts/install-hooks.sh` writes a
 `sdk` case runs against a local mock server over real sockets, and compares
 the requests, the `on_request` / `on_retry` events and the result with the
 case. CI runs them against the contract version pinned in
-`.github/workflows/ci.yml`; Dependabot proposes each new version as a PR. To
+`api-contract.pin`; the auto loop opens an issue for each new minor. To
 run them locally, download that version's `contract.json` and point
 `POLI_CONTRACT` at it:
 
