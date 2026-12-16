@@ -41,8 +41,6 @@ updates:
       interval: daily
     cooldown:
       default-days: 3
-      exclude:
-        - poli-page/api-contract
     ignore:
       - dependency-name: "*"
         update-types:
@@ -50,9 +48,6 @@ updates:
           - version-update:semver-minor
           - version-update:semver-patch
     groups:
-      api-contract:
-        patterns:
-          - poli-page/api-contract
       security-github-actions:
         applies-to: security-updates
         patterns:

@@ -11,7 +11,7 @@ contract, a new SDK feature and a raise of the minimum Ruby version are each
 a minor. The SDK may skip minors when it has nothing to ship for one. Both
 `scripts/release.sh` and the release workflow refuse a tag whose
 major.minor differs from the contract version pinned in
-`.github/workflows/ci.yml`.
+`api-contract.pin`.
 
 ## Steps
 
