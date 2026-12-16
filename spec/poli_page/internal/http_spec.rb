@@ -302,6 +302,19 @@ RSpec.describe PoliPage::Internal::HTTP do
       end
     end
 
+    {
+      "PROJECT_TOO_LARGE" => [400, PoliPage::ValidationError],
+      "UPLOAD_NOT_FOUND" => [404, PoliPage::NotFoundError],
+      "UPLOAD_CHECKSUM_MISMATCH" => [409, PoliPage::APIError],
+      "UPLOAD_FILE_MISSING" => [409, PoliPage::APIError]
+    }.each do |code, (status, klass)|
+      it "returns #{klass} for #{status} #{code}, code verbatim and never retryable" do
+        err = described_class.classify(status: status, code: code, message: "x", request_id: nil)
+        expect(err).to be_a(klass)
+        expect([err.code, err.status, err.retryable?]).to eq([code, status, false])
+      end
+    end
+
     it "returns PermissionDeniedError for 403" do
       expect(described_class.classify(status: 403, code: "FORBIDDEN", message: "x", request_id: nil))
         .to be_a(PoliPage::PermissionDeniedError)

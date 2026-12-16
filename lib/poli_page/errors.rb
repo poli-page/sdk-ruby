@@ -240,13 +240,17 @@ module PoliPage
     TEMPLATE_ERROR                = "TEMPLATE_ERROR"                # 400
     TEMPLATE_UNSAFE               = "TEMPLATE_UNSAFE"               # 400
     EMPTY_DOCUMENT                = "EMPTY_DOCUMENT"                # 400
+    PROJECT_TOO_LARGE             = "PROJECT_TOO_LARGE"             # 400
     ENVIRONMENT_MISMATCH          = "ENVIRONMENT_MISMATCH"          # 400
     NOT_FOUND                     = "NOT_FOUND"                     # 404
     PROJECT_NOT_FOUND             = "PROJECT_NOT_FOUND"             # 404
     PROJECT_NOT_IN_ENVIRONMENT    = "PROJECT_NOT_IN_ENVIRONMENT"    # 404
     TEMPLATE_NOT_FOUND            = "TEMPLATE_NOT_FOUND"            # 404
     DOCUMENT_NOT_FOUND            = "DOCUMENT_NOT_FOUND"            # 404
+    UPLOAD_NOT_FOUND              = "UPLOAD_NOT_FOUND"              # 404
     PROOF_NOT_AVAILABLE           = "PROOF_NOT_AVAILABLE"           # 404
+    UPLOAD_CHECKSUM_MISMATCH      = "UPLOAD_CHECKSUM_MISMATCH"      # 409
+    UPLOAD_FILE_MISSING           = "UPLOAD_FILE_MISSING"           # 409
     DOCUMENT_GONE                 = "DOCUMENT_GONE"                 # 410
     ORGANIZATION_PURGED           = "ORGANIZATION_PURGED"           # 410
     RENDER_BODY_TOO_LARGE         = "RENDER_BODY_TOO_LARGE"         # 413
