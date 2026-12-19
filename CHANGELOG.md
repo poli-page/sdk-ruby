@@ -10,6 +10,16 @@ Breaking releases (minor bumps while on 0.x) are summarized in
 
 ## [Unreleased]
 
+### Added
+
+- Known API codes `PROJECT_TOO_LARGE` (400), `UPLOAD_NOT_FOUND` (404), `UPLOAD_CHECKSUM_MISMATCH` (409) and
+  `UPLOAD_FILE_MISSING` (409), none retried, in `PoliPage::ErrorCodes`.
+
+### Changed
+
+- The SDK passes the API contract v0.24.0. The new routes (`POST /v1/preview`, `POST /v1/projects/:project/uploads`
+  and the publish route) are not exposed by this SDK, and the contract has no SDK case for them.
+
 ## [0.19.0] - 2026-12-05
 
 ### Added

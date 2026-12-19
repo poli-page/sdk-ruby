@@ -141,7 +141,7 @@ if [[ -n "${POLI_PAGE_API_KEY:-}" ]]; then
   INTEGRATION=1 bundle exec rspec spec/integration
 
   if [[ "$SKIP_DEMO" -eq 0 ]]; then
-    note "running examples/demo.rb against develop"
+    note "running examples/demo.rb against the API"
     ruby examples/demo.rb
   fi
 else

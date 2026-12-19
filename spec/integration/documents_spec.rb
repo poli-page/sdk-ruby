@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-# Integration test against the deployed develop API. Gated on:
+# Integration test against the deployed API. Gated on:
 #   - INTEGRATION=1
 #   - POLI_PAGE_API_KEY=pp_sandbox_... (a sandbox key; any environment's key works)
 
