@@ -17,8 +17,10 @@ Breaking releases (minor bumps while on 0.x) are summarized in
 
 ### Changed
 
-- The SDK passes the API contract v0.24.0. The new routes (`POST /v1/preview`, `POST /v1/projects/:project/uploads`
-  and the publish route) are not exposed by this SDK, and the contract has no SDK case for them.
+- The SDK passes the API contract v0.25.0. The routes `POST /v1/preview`,
+  `POST /v1/projects/:project/uploads`, the publish route and `GET /v1/me` are not exposed by this SDK: the
+  contract's `render.preview` and `auth.whoami` cases are in `spec/contract-skip.json`, and the contract has no
+  SDK case for the others.
 
 ## [0.19.0] - 2026-12-05
 

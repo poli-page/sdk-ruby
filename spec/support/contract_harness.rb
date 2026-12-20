@@ -12,6 +12,10 @@ module PoliPageContract
   # The contract file, or the skip list, is not something this harness can run.
   class ContractError < StandardError; end
 
+  # The case calls an SDK method this SDK does not expose. Only a case listed
+  # in spec/contract-skip.json may raise it without failing the run.
+  class UnsupportedMethodError < ContractError; end
+
   KNOWN_FORMAT_VERSION = 2
 
   # This SDK's name in `policy.cancellationSdks`.

@@ -63,12 +63,12 @@ RSpec.shared_examples "the API contract cases" do
     expect(run.result).to eq(PoliPageContract.substitute(kase.dig("expect", "result"), run.origin))
   end
 
-  # A listed case must still fail; once it passes, the run fails until it
-  # leaves the list.
+  # A listed case must still fail (or call a method this SDK does not
+  # expose); once it passes, the run fails until it leaves the list.
   def check_listed_case(kase, reason)
     begin
       check_case(kase)
-    rescue RSpec::Expectations::ExpectationNotMetError
+    rescue RSpec::Expectations::ExpectationNotMetError, PoliPageContract::UnsupportedMethodError
       skip "listed in spec/contract-skip.json: #{reason}"
     end
     raise "#{kase["id"]} passes now: remove it from spec/contract-skip.json"
