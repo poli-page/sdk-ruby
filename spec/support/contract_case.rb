@@ -170,7 +170,7 @@ module PoliPageContract
     def call(client)
       method = @case.dig("call", "method")
       args = PoliPageContract.substitute(@case.dig("call", "args"), @origin)
-      invoker = INVOKERS.fetch(method) { raise ContractError, "unknown SDK method in the contract: #{method}" }
+      invoker = INVOKERS.fetch(method) { raise UnsupportedMethodError, "unknown SDK method in the contract: #{method}" }
       instance_exec(client, args, &invoker)
     end
 

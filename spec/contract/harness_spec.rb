@@ -103,5 +103,12 @@ RSpec.describe PoliPageContract do
       expect(with_call_ms(480).describe_call_duration(480)).to eq(480)
       expect(with_call_ms(479).describe_call_duration(480)).to eq("only 479 ms")
     end
+
+    it "raises UnsupportedMethodError, a ContractError, for a method this SDK does not expose" do
+      kase = { "call" => { "method" => "auth.whoami", "args" => [] } }
+      expect { described_class.new(kase).send(:call, nil) }
+        .to raise_error(PoliPageContract::UnsupportedMethodError, /auth\.whoami/)
+      expect(PoliPageContract::UnsupportedMethodError).to be < PoliPageContract::ContractError
+    end
   end
 end
