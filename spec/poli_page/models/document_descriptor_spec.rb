@@ -56,14 +56,14 @@ RSpec.describe PoliPage::DocumentDescriptor do
       expect(members[members.index(:size_bytes) + 1]).to eq(:sha256)
     end
 
-    it "reads deleteAfter and storage" do
+    it "reads delete_after and storage" do
       descriptor = described_class.from_wire(
         wire.merge(delete_after: "2026-12-27T10:00:00.000Z", storage: "ephemeral"), client: nil
       )
       expect(descriptor).to have_attributes(delete_after: "2026-12-27T10:00:00.000Z", storage: "ephemeral")
     end
 
-    it "keeps any storage value as is, with a null or absent deleteAfter read as nil", :aggregate_failures do
+    it "keeps any storage value as is, with a null or absent delete_after read as nil", :aggregate_failures do
       [
         [{ delete_after: nil, storage: "permanent" }, nil, "permanent"],
         [{ delete_after: nil, storage: "archive-eu" }, nil, "archive-eu"],

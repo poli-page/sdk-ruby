@@ -62,6 +62,13 @@ RSpec.describe PoliPage::Resources::Documents do
       expect(client.documents.get("doc_abc123").metadata).to eq({})
     end
 
+    it "maps the wire's deleteAfter and storage to #delete_after and #storage" do
+      body = DocumentDescriptorJSON.build(deleteAfter: "2026-12-27T10:00:00.000Z", storage: "ephemeral")
+      stub_request(:get, "https://api.poli.page/v1/documents/doc_abc123").to_return(status: 200, body: body)
+      expect(client.documents.get("doc_abc123"))
+        .to have_attributes(delete_after: "2026-12-27T10:00:00.000Z", storage: "ephemeral")
+    end
+
     it "ignores response fields it does not know (e.g. a legacy version)" do
       stub_request(:get, "https://api.poli.page/v1/documents/doc_abc123")
         .to_return(status: 200, body: DocumentDescriptorJSON.build(version: "1.0.0"))
