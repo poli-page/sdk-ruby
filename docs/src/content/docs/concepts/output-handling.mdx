@@ -60,6 +60,13 @@ pdf = doc.download_pdf
 
 `presigned_pdf_url` has a ~15-minute TTL. If it expires, call `client.documents.get(doc.document_id)` to refresh.
 
+How long the document itself is kept is on the descriptor too. `storage` is `"ephemeral"` or `"permanent"` (the set is open: the SDK returns any other value as is), and `delete_after` is the ISO 8601 time from which the document is gone, or `nil` when it is never deleted. An ephemeral document is deleted at `delete_after`: if your application needs the PDF, download it right after the render. The SDK never compares `delete_after` with your clock: `client.documents.get` on a deleted document raises `PoliPage::GoneError` (`DOCUMENT_GONE`, 410), and `download_pdf` from a stored presigned URL raises `PoliPage::DownloadError`.
+
+```ruby
+doc.storage      # => "ephemeral"
+doc.delete_after # => "2026-12-27T10:00:00.000Z"
+```
+
 ## Download timeout
 
 The client's `timeout:` bounds the download of the PDF too. For `download_pdf` and `render.pdf` it bounds the whole download; for `render.pdf_stream` and `render_to_file` it bounds the wait for the first byte of the PDF and each wait for the next chunk, so a large PDF read at your own pace is never cut off. Past it, the call raises `PoliPage::DownloadError` with the message `Failed to download PDF: timeout`. The download is never retried.
