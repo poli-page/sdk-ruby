@@ -113,12 +113,14 @@ module PoliPage
     attr_reader metadata: Hash[String, untyped]
     attr_reader presigned_pdf_url: String
     attr_reader expires_at: String
+    attr_reader delete_after: String?
+    attr_reader storage: String?
     attr_reader _client: PoliPage::Client?
 
-    def self.new: (?sha256: String?, **untyped) -> DocumentDescriptor
+    def self.new: (?sha256: String?, ?delete_after: String?, ?storage: String?, **untyped) -> DocumentDescriptor
     def self.from_wire: (Hash[Symbol, untyped] parsed, client: PoliPage::Client) -> DocumentDescriptor
 
-    def initialize: (?sha256: String?, **untyped) -> void
+    def initialize: (?sha256: String?, ?delete_after: String?, ?storage: String?, **untyped) -> void
     def download_pdf: () -> String
     def to_h: () -> Hash[Symbol, untyped]
     def inspect: () -> String

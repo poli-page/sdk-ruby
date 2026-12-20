@@ -14,10 +14,14 @@ Breaking releases (minor bumps while on 0.x) are summarized in
 
 - Known API codes `PROJECT_TOO_LARGE` (400), `UPLOAD_NOT_FOUND` (404), `UPLOAD_CHECKSUM_MISMATCH` (409) and
   `UPLOAD_FILE_MISSING` (409), none retried, in `PoliPage::ErrorCodes`.
+- `DocumentDescriptor#delete_after` (ISO 8601 String, or nil when the document is never deleted) and
+  `DocumentDescriptor#storage` (`"ephemeral"`, `"permanent"`, or any other value the API sends, kept as is), on the
+  descriptors of `render.document` and `documents.get`. A body without them reads them as nil. An ephemeral
+  document is deleted at `delete_after`: download the PDF right after the render if you need it.
 
 ### Changed
 
-- The SDK passes the API contract v0.25.0. The routes `POST /v1/preview`,
+- The SDK passes the API contract v0.26.0-dev.1. The routes `POST /v1/preview`,
   `POST /v1/projects/:project/uploads`, the publish route and `GET /v1/me` are not exposed by this SDK: the
   contract's `render.preview` and `auth.whoami` cases are in `spec/contract-skip.json`, and the contract has no
   SDK case for the others.

@@ -26,11 +26,14 @@ module PoliPage
     :metadata,           # Hash with the API's String keys, exactly as stored; nil → {}
     :presigned_pdf_url,
     :expires_at,         # ISO 8601 String
+    :delete_after,       # ISO 8601 String, nil when the document is never deleted; never compared with the clock
+    :storage,            # "ephemeral", "permanent", ... (an open set: any value is kept as is)
     :_client             # SDK back-reference; not part of the wire shape
   ) do
-    # `sha256` is optional so code that builds a descriptor without it (written
-    # before 0.19, or reading an API that does not send it) keeps working.
-    def initialize(sha256: nil, **rest)
+    # `sha256`, `delete_after` and `storage` are optional so code that builds
+    # a descriptor without them (written before they existed, or reading an
+    # API that does not send them) keeps working: an absent one reads as nil.
+    def initialize(sha256: nil, delete_after: nil, storage: nil, **rest)
       super
     end
 
