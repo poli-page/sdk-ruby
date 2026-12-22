@@ -25,13 +25,8 @@ const presetRoot = fileURLToPath(new URL('./src/preset', import.meta.url));
 // rather than edit the vendored preset; remove this once a preset copy no longer requires it.
 PROFILES.sdk.requiredPages = PROFILES.sdk.requiredPages.filter((page) => page !== 'index.mdx');
 
-// The page-set lint, with the SDK profile (the default). It goes in both places:
-// `markdown.processor` lints `.md` pages, `mdx()` lints `.mdx` pages.
+// The page-set lint, with the SDK profile (the default).
 const lint = [enforcePageShape, canonicalSlugs];
-
-// The theme's plugin that keeps inline code chips whole and lets a wide table
-// scroll. It goes in the same two places as the lint.
-const rehypePlugins = [rehypeInlineCodeBreaks];
 
 // Run `astro build` from this folder (`npm run build` in docs/): the preset
 // and the lint read the pages from the working directory.
@@ -46,7 +41,11 @@ export default defineConfig({
     },
   },
   markdown: {
-    processor: unified({ remarkPlugins: lint, rehypePlugins }),
+    // `.mdx` pages inherit these plugins. Do not also list them on `mdx()`: a list
+    // there replaces the inherited one, with Starlight's code blocks and heading links.
+    // `rehypeInlineCodeBreaks` is the theme's: it keeps inline code chips whole and
+    // lets a wide table scroll.
+    processor: unified({ remarkPlugins: lint, rehypePlugins: [rehypeInlineCodeBreaks] }),
   },
   integrations: [
     starlight(
@@ -60,6 +59,6 @@ export default defineConfig({
       ),
     ),
     // After starlight(), so Starlight uses this mdx() instead of its own.
-    mdx({ optimize: true, gfm: true, remarkPlugins: lint, rehypePlugins }),
+    mdx({ optimize: true, gfm: true }),
   ],
 });
