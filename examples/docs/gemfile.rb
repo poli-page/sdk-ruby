@@ -1,0 +1,2 @@
+# Gemfile
+gem "poli-page"

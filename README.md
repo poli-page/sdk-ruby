@@ -19,6 +19,7 @@ from HTML templates via the Poli Page API.
 
 ## Install
 
+<!-- example: examples/docs/gemfile.rb -->
 ```ruby
 # Gemfile
 gem "poli-page"
@@ -44,6 +45,7 @@ Set `POLI_PAGE_API_KEY` to a `sandbox` key of a fresh organization
 (`pp_sandbox_…`, see [Authentication & environments](#authentication--environments)),
 then:
 
+<!-- example: examples/docs/quick-start.rb -->
 ```ruby
 require "poli_page"
 
@@ -69,24 +71,49 @@ There is no version to pick: a render uses the project's copy published in
 the API key's environment. For your own templates, publish the project to
 the environment of the key you render with, then swap the slugs:
 
+<!-- example: examples/render-pdf.rb -->
 ```ruby
+# frozen_string_literal: true
+
+# Demonstrates: client.render.pdf — fetch the rendered PDF bytes in memory.
+require "poli_page"
+
+client = PoliPage::Client.new(api_key: ENV.fetch("POLI_PAGE_API_KEY"))
+
 pdf = client.render.pdf(
   project:  "billing",
   template: "invoice",
   data:     { invoiceNumber: "INV-001", total: 1280 }
 )
+
+# `pdf` is a binary-encoded String of PDF bytes.
+File.binwrite("invoice.pdf", pdf)
+puts "wrote #{pdf.bytesize} bytes"
 ```
 
 `client.render.preview` takes the same input and returns the preview HTML
 (`html`, `page_count`) without storing or billing anything, e.g. for a live
 preview while a user types:
 
+<!-- example: examples/render-preview.rb -->
 ```ruby
+# frozen_string_literal: true
+
+# Demonstrates: client.render.preview — the preview HTML of a published
+# template for one input, e.g. for a live preview while a user types.
+# Nothing is stored and nothing is billed.
+require "poli_page"
+
+client = PoliPage::Client.new(api_key: ENV.fetch("POLI_PAGE_API_KEY"))
+
 preview = client.render.preview(
-  project: "billing", template: "invoice",
-  data:    { invoiceNumber: "INV-001" }
+  project:  "getting-started",
+  template: "welcome",
+  data:     { name: "SDK Demo" }
 )
-preview.html # => "<!DOCTYPE html>..."
+
+puts "#{preview.page_count} page(s), #{preview.html.length} chars"
+File.write("preview.html", preview.html)
 ```
 
 The API and this SDK render published templates only: to try a template or
@@ -94,7 +121,12 @@ inline HTML while you design it, use the playground: <https://play.poli.page>.
 
 ### Write a PDF to disk
 
+<!-- example: examples/docs/quick-start-to-file.rb -->
 ```ruby
+require "poli_page"
+
+client = PoliPage::Client.new(api_key: ENV.fetch("POLI_PAGE_API_KEY"))
+
 client.render_to_file(
   "./welcome.pdf",
   project: "getting-started", template: "welcome",
@@ -135,23 +167,36 @@ template that does not exist, caught as `PoliPage::NotFoundError` with code
 
 ### Stream — for large PDFs or piping to S3 / HTTP responses
 
+With a block, `pdf_stream` yields each chunk as it arrives. Without one, it
+returns an `Enumerator` that composes with `Enumerable`:
+
+<!-- example: examples/render-pdf-stream.rb -->
 ```ruby
+# frozen_string_literal: true
+
+# Demonstrates: client.render.pdf_stream — stream PDF chunks with bounded memory.
+require "poli_page"
+
+client = PoliPage::Client.new(api_key: ENV.fetch("POLI_PAGE_API_KEY"))
+
+# Block form — pipe straight to a file. The block is yielded raw chunks
+# (binary Strings) as they arrive from the presigned URL.
 File.open("invoice.pdf", "wb") do |io|
   client.render.pdf_stream(
-    project: "billing", template: "invoice",
-    data:    { invoiceNumber: "INV-001" }
-  ) do |chunk|
-    io.write(chunk)
-  end
+    project:  "billing",
+    template: "invoice",
+    data:     { invoiceNumber: "INV-001", total: 1280 }
+  ) { |chunk| io.write(chunk) }
 end
-```
 
-Without a block, `pdf_stream` returns an `Enumerator` that composes with
-`Enumerable`:
-
-```ruby
-enum = client.render.pdf_stream(project: "billing", template: "invoice", data: data)
-enum.each { |chunk| s3.upload_part(part_number: n += 1, body: chunk) }
+# Enumerator form — when no block is given. Useful for piping through
+# Enumerable chains or summing bytes for logging.
+total = client.render.pdf_stream(
+  project:  "billing",
+  template: "invoice",
+  data:     { invoiceNumber: "INV-001", total: 1280 }
+).sum(&:bytesize)
+puts "streamed #{total} bytes"
 ```
 
 ## Working with stored documents
@@ -162,7 +207,12 @@ conveniences that chain a presigned-URL fetch internally to return bytes;
 `render.document` returns just the descriptor (skip the auto-download
 when you'll fetch the bytes later).
 
+<!-- example: examples/docs/stored-documents.rb -->
 ```ruby
+require "poli_page"
+
+client = PoliPage::Client.new(api_key: ENV.fetch("POLI_PAGE_API_KEY"))
+
 # 1. Render and store
 doc = client.render.document(
   project:  "billing",
@@ -175,14 +225,15 @@ doc = client.render.document(
 # The keys of data: and metadata: are sent exactly as written (no renaming).
 
 # 2. Persist doc.document_id in your database
-db.invoices.update(id: "INV-001", document_id: doc.document_id)
+invoice = { id: "INV-001", document_id: doc.document_id }
 
 # 3. Later, fetch a fresh presigned URL + download
-fresh = client.documents.get(doc.document_id)
+fresh = client.documents.get(invoice[:document_id])
 pdf   = fresh.download_pdf
 
 # 4. Generate thumbnails (Starter+ tier)
 thumbs = client.documents.thumbnails(doc.document_id, width: 320, format: "png")
+puts "#{pdf.bytesize} bytes, #{thumbs.size} thumbnail(s)"
 
 # 5. When done, soft-delete
 client.documents.delete(doc.document_id)
@@ -201,9 +252,14 @@ chunk, for `render.pdf_stream` and `render_to_file`. Past it, `DownloadError` ha
 Every stored document carries the SHA-256 of its PDF (`doc.sha256`, nil for
 a document rendered by an API older than 0.19). Two kinds of call build on it:
 
+<!-- example: examples/docs/document-integrity.rb -->
 ```ruby
+require "poli_page"
+
+client = PoliPage::Client.new(api_key: ENV.fetch("POLI_PAGE_API_KEY"))
+
 # The proof of a document's generation, and the same payload signed (JWS)
-result = client.documents.proof(doc.document_id)
+result = client.documents.proof("doc_INV-001")
 result.proof.hashes.pdf_sha256 # => "ba7816bf..."
 result.jws                     # => "eyJhbGci...", three dot-separated parts
 
@@ -300,20 +356,25 @@ MITM-terminating proxy), point `ca_file:` at a PEM bundle.
 
 Errors are dispatched by class — the rescue-friendly path:
 
+<!-- example: examples/docs/errors-by-class.rb -->
 ```ruby
+require "logger"
 require "poli_page"
 
+client = PoliPage::Client.new(api_key: ENV.fetch("POLI_PAGE_API_KEY"))
+logger = Logger.new($stderr)
+
 begin
-  client.render.pdf(project: "billing", template: "invoice", data: data)
+  client.render.pdf(project: "billing", template: "invoice", data: { invoiceNumber: "INV-001" })
 rescue PoliPage::AuthenticationError, PoliPage::PermissionDeniedError => e
-  refresh_credentials(e)
+  logger.error("Check the API key: #{e.code}")
 rescue PoliPage::RateLimitError => e
-  queue_for_later(e.request_id)
+  logger.warn("Try again later (request #{e.request_id})")
 rescue PoliPage::ValidationError => e
   logger.error("Bad input: #{e.message}")
 rescue PoliPage::GoneError => e
-  mark_document_gone(e.code)
-rescue PoliPage::Error => e
+  logger.warn("Document gone: #{e.code}")
+rescue PoliPage::Error
   raise
 end
 ```
@@ -324,30 +385,50 @@ single `rescue PoliPage::Error => e` clause. They read `status` and `code`
 `network_error?` `network_error`/`timeout`), so a `DownloadError` with a
 storage 403 is an `auth_error?`:
 
+<!-- example: examples/docs/errors-predicates.rb -->
 ```ruby
+require "logger"
+require "poli_page"
+
+client = PoliPage::Client.new(api_key: ENV.fetch("POLI_PAGE_API_KEY"))
+logger = Logger.new($stderr)
+
+begin
+  client.render.pdf(project: "billing", template: "invoice", data: { invoiceNumber: "INV-001" })
 rescue PoliPage::Error => e
-  return refresh_credentials       if e.auth_error?
-  return queue_for_later           if e.rate_limit_error?
-  logger.error(e.code, e.status, e.request_id)
-  raise unless e.retryable?        # SDK already retried up to max_retries
+  if e.auth_error?
+    logger.error("Check the API key")
+  elsif e.rate_limit_error?
+    logger.warn("Try again later")
+  else
+    logger.error("#{e.code} #{e.status} #{e.request_id}")
+    raise unless e.retryable? # SDK already retried up to max_retries
+  end
 end
 ```
 
 For lifecycle and billing failures, route the user to actionable messages
 rather than treating them as opaque:
 
+<!-- example: examples/docs/errors-codes.rb -->
 ```ruby
+require "poli_page"
+
+client = PoliPage::Client.new(api_key: ENV.fetch("POLI_PAGE_API_KEY"))
+
+begin
+  client.documents.get("doc_INV-001")
 rescue PoliPage::Error => e
   case e.code
-  when "ORGANIZATION_PAYMENT_GRACE" then show_banner("Subscription has unpaid invoices.")
-  when "ORGANIZATION_CANCELLED"     then show_banner("Subscription cancelled — service is read-only.")
-  when "ORGANIZATION_PURGED"        then show_banner("Organization has been purged.")
-  when "API_KEY_EXPIRED"            then alert_ops("Key expired: create a new key in the dashboard and update POLI_PAGE_API_KEY.")
-  when "PROJECT_OUT_OF_SCOPE"       then alert_ops("The key is restricted to other projects: use a key that includes this project.")
-  when "PROJECT_ROLE_REQUIRED"      then alert_ops("Your role on this restricted project is too low (see requiredRole in the body): ask a maintainer of the project, or an owner or admin, for it.")
-  when "PROJECT_ACCESS_REQUIRES_PRO" then alert_ops("Project-level access needs the Pro plan or above.")
-  when "DOCUMENT_NOT_FOUND"         then render_404   # also a stored document outside a restricted key's projects
-  when "DOCUMENT_GONE"              then render_410   # deleted, or a sandbox document past 30 days
+  when "ORGANIZATION_PAYMENT_GRACE" then warn "Subscription has unpaid invoices."
+  when "ORGANIZATION_CANCELLED"     then warn "Subscription cancelled — service is read-only."
+  when "ORGANIZATION_PURGED"        then warn "Organization has been purged."
+  when "API_KEY_EXPIRED"            then warn "Key expired: create a new key in the dashboard and update POLI_PAGE_API_KEY."
+  when "PROJECT_OUT_OF_SCOPE"       then warn "The key is restricted to other projects: use a key that includes this project."
+  when "PROJECT_ROLE_REQUIRED"      then warn "Your role on this restricted project is too low (see requiredRole in the body): ask a maintainer of the project, or an owner or admin, for it."
+  when "PROJECT_ACCESS_REQUIRES_PRO" then warn "Project-level access needs the Pro plan or above."
+  when "DOCUMENT_NOT_FOUND"         then warn "Answer 404" # also a stored document outside a restricted key's projects
+  when "DOCUMENT_GONE"              then warn "Answer 410" # deleted, or a sandbox document past 30 days
   else
     raise
   end
@@ -368,10 +449,19 @@ with: exactly the keys `code:`, `message:`, `status:` and `requestId:`, the
 same JSON in every Poli Page SDK. Its `status:` is the API status, 503 for
 `network_error`, 504 for `timeout` and 502 for `invalid_response`.
 
+<!-- example: examples/docs/errors-payload.rb -->
 ```ruby
+require "json"
+require "poli_page"
+
+client = PoliPage::Client.new(api_key: ENV.fetch("POLI_PAGE_API_KEY"))
+
+begin
+  client.documents.get("doc_INV-001")
 rescue PoliPage::Error => e
   payload = e.to_payload
-  render json: payload, status: payload[:status] || 500
+  # In Rails: render json: payload, status: payload[:status] || 500
+  puts "#{payload[:status] || 500} #{JSON.generate(payload)}"
 end
 ```
 
@@ -385,11 +475,21 @@ Three mechanisms are available:
 - **Per-request timeout** via the constructor's `timeout:` option — the
   most common case.
 - **`Timeout.timeout` wrapping** for caller-side deadlines:
+  <!-- example: examples/docs/cancellation-timeout.rb -->
   ```ruby
+  require "poli_page"
+  require "timeout"
+
+  client = PoliPage::Client.new(api_key: ENV.fetch("POLI_PAGE_API_KEY"))
+
   begin
-    pdf = Timeout.timeout(10) { client.render.pdf(...) }
+    pdf = Timeout.timeout(10) do
+      client.render.pdf(project: "billing", template: "invoice", data: { invoiceNumber: "INV-001" })
+    end
+    File.binwrite("invoice.pdf", pdf)
   rescue Timeout::Error
-    # ... handle the deadline; the SDK does NOT translate this into PoliPage::TimeoutError
+    # The SDK does NOT translate this into PoliPage::TimeoutError.
+    warn "The render took more than 10 s"
   end
   ```
 - **`Thread#raise`** from a sibling thread for advanced cases; the SDK's
@@ -403,13 +503,22 @@ For streaming methods, the block is the cancellation point: `break` or
 Two hooks fire at well-defined points. They're synchronous, optional, and
 never break the request:
 
+<!-- example: examples/docs/observability-hooks.rb -->
 ```ruby
+require "logger"
+require "poli_page"
+
+logger = Logger.new($stdout)
+
 client = PoliPage::Client.new(
   api_key:  ENV.fetch("POLI_PAGE_API_KEY"),
-  logger:   Logger.new($stdout),
-  on_retry: ->(event) { Statsd.increment("polipage.retry", tags: ["code:#{event.reason.code}"]) },
-  on_error: ->(err)   { Sentry.capture_exception(err) }
+  logger:   logger,
+  # Count retries in your metrics, report errors to your error tracker.
+  on_retry: ->(event) { logger.warn("polipage.retry code:#{event.reason.code}") },
+  on_error: ->(err)   { logger.error("polipage.error code:#{err.code}") }
 )
+
+client.render.pdf(project: "billing", template: "invoice", data: { invoiceNumber: "INV-001" })
 ```
 
 Hook exceptions are swallowed — a broken metrics path never crashes a
@@ -432,9 +541,14 @@ every retry of one call; pass `idempotency_key:` to override. The API does
 not deduplicate on it: a render retried after a late 5xx, a `timeout` or a
 `network_error` can store a second document.
 
+<!-- example: examples/docs/idempotency-key.rb -->
 ```ruby
+require "poli_page"
+
+client = PoliPage::Client.new(api_key: ENV.fetch("POLI_PAGE_API_KEY"))
+
 client.render.pdf(project: "billing", template: "invoice",
-                  data: data, idempotency_key: "render-INV-001-2026-05")
+                  data: { invoiceNumber: "INV-001" }, idempotency_key: "render-INV-001-2026-05")
 ```
 
 ## Type system
@@ -454,10 +568,13 @@ Configuration is immutable after `#initialize`; each attempt opens its
 own `Net::HTTP` connection (no pool or cache to size), plus a short-lived
 thread that enforces `timeout:`.
 
+<!-- example: examples/docs/concurrency.rb -->
 ```ruby
+require "poli_page"
+
 CLIENT = PoliPage::Client.new(api_key: ENV.fetch("POLI_PAGE_API_KEY")).freeze
 
-pdfs = ids.map do |id|
+pdfs = %w[INV-001 INV-002].map do |id|
   Thread.new { CLIENT.render.pdf(project: "billing", template: "invoice", data: { invoiceNumber: id }) }
 end.map(&:value)
 ```
