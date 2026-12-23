@@ -20,8 +20,8 @@ preserve byte-for-byte behaviour parity.
 
 ```bash
 bundle install
-bundle exec rake          # rubocop + rbs validate + steep check + rspec
-bundle exec rspec         # unit specs only
+bundle exec rake          # rubocop + rbs validate + steep check + rspec (needs POLI_CONTRACT)
+bundle exec rspec         # unit + API contract specs (needs POLI_CONTRACT, see below)
 bundle exec rubocop       # lint
 bundle exec steep check   # type-check against sig/*.rbs
 bundle exec rbs validate  # validate sig/ syntax
@@ -53,9 +53,11 @@ curl -fsSLo /tmp/contract.json \
 POLI_CONTRACT=/tmp/contract.json bundle exec rspec
 ```
 
-Without `POLI_CONTRACT` the run fails, locally, in the `pre-push` hook and in
-CI. Every case has to pass: there is no skip list, and the last example
-compares the passed case ids with the contract's.
+Without `POLI_CONTRACT`, `bundle exec rspec` and `bundle exec rake` fail,
+locally, in the `pre-push` hook and in CI. To run specs without it, name the
+files or directory (`bundle exec rspec spec/poli_page`). Every case has to
+pass: there is no skip list, and the last example compares the passed case
+ids with the contract's.
 
 ## Integration tests
 

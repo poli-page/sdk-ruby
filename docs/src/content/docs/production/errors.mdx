@@ -33,7 +33,7 @@ HTTP status maps to a subclass via `PoliPage::Internal::HTTP.classify`:
 
 The SDK-internal subclasses (`InvalidOptionsError`, `ConnectionError`, `TimeoutError`, `DownloadError`, `InvalidResponseError`, `FileWriteError`, `FileReadError`, `InternalError`) are raised before any HTTP call, in response to a network-layer failure, or by the SDK itself:
 
-- `InvalidResponseError` (`invalid_response`): a 2xx answer whose body is not JSON, from a method that expects JSON (`render.document`, `render.pdf`, `render.pdf_stream`, `documents.get`, `documents.thumbnails`, `documents.proof`, `documents.verify`). It usually comes from a proxy or a captive portal. `status` is the real 2xx, `request_id` the answer's `x-request-id`. Never retried.
+- `InvalidResponseError` (`invalid_response`): a 2xx answer whose body is not JSON, from a method that expects JSON (`render.document`, `render.pdf`, `render.pdf_stream`, `documents.get`, `documents.thumbnails`, `documents.proof`, `documents.verify`, `auth.whoami`). It usually comes from a proxy or a captive portal. `status` is the real 2xx, `request_id` the answer's `x-request-id`. Never retried.
 - `FileWriteError` (`io_error`): `render_to_file` could not write the file. No status, the Ruby error as `#cause`, never retried; the target file is left untouched.
 - `FileReadError` (`io_error`): `documents.verify_file` could not read the file (missing, a directory or another file that is not a regular file, unreadable). No status, the Ruby error as `#cause`, never retried, no request sent.
 

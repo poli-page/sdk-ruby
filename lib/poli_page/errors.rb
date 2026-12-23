@@ -170,12 +170,11 @@ module PoliPage
   # `invalid_response`: a 2xx answer whose body is not JSON, from a method
   # that expects JSON (the API call of `render.document`, `render.pdf` and
   # `render.pdf_stream`, `documents.get`, `documents.thumbnails`, `documents.proof`,
-  # `documents.verify`). Such a body
-  # comes from something between the SDK and the API, such as a proxy or a
-  # captive portal. `status` is the real 2xx and `request_id` the answer's
-  # `x-request-id`; the JSON parser's error is {#cause}. Never retried.
-  # {#to_payload} answers 502: an integration must not answer an error with a
-  # 2xx.
+  # `documents.verify`, `auth.whoami`). Such a body comes from something
+  # between the SDK and the API, such as a proxy or a captive portal. `status`
+  # is the real 2xx and `request_id` the answer's `x-request-id`; the JSON
+  # parser's error is {#cause}. Never retried. {#to_payload} answers 502: an
+  # integration must not answer an error with a 2xx.
   class InvalidResponseError < Error
     def initialize(status:, request_id: nil, cause: nil)
       super(format(Internal::Constants::MESSAGE_INVALID_RESPONSE, status: status),
