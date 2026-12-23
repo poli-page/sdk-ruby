@@ -1,5 +1,7 @@
 # frozen_string_literal: true
 
+require_relative "../internal/wire"
+
 module PoliPage
   # The service account that owns a `service` key.
   IdentityServiceAccount = Data.define(:id, :name)
@@ -37,17 +39,10 @@ module PoliPage
     def from_wire(parsed)
       auth = parsed.fetch(:auth)
       account = auth[:service_account]
-      service_account = account && IdentityServiceAccount.new(**pick(IdentityServiceAccount, account))
-      new(auth: IdentityAuth.new(**pick(IdentityAuth, auth), service_account: service_account),
-          key: IdentityKey.new(**pick(IdentityKey, parsed.fetch(:key))),
-          org: IdentityOrg.new(**pick(IdentityOrg, parsed.fetch(:org))))
-    end
-
-    private
-
-    # The members of `type` read from `hash`, an absent one as nil.
-    def pick(type, hash)
-      type.members.to_h { |name| [name, hash[name]] }
+      service_account = account && Internal::Wire.build(IdentityServiceAccount, account)
+      new(auth: Internal::Wire.build(IdentityAuth, auth, service_account: service_account),
+          key: Internal::Wire.build(IdentityKey, parsed.fetch(:key)),
+          org: Internal::Wire.build(IdentityOrg, parsed.fetch(:org)))
     end
   end
 end

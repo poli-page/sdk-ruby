@@ -1,5 +1,7 @@
 # frozen_string_literal: true
 
+require_relative "../internal/wire"
+
 module PoliPage
   # A document whose PDF has the hash given to `client.documents.verify`
   # (sdk-specification.md §7.8). `state` is an open set (`available`,
@@ -25,10 +27,7 @@ module PoliPage
     # @param parsed [Hash{Symbol=>Object}] snake_case-symbol-keyed body
     # @return [PoliPage::VerifyResult]
     def from_wire(parsed)
-      matches = parsed.fetch(:matches).map do |match|
-        IntegrityMatch.new(**IntegrityMatch.members.to_h { |name| [name, match[name]] })
-      end
-      new(matches: matches)
+      new(matches: parsed.fetch(:matches).map { |match| Internal::Wire.build(IntegrityMatch, match) })
     end
   end
 end
