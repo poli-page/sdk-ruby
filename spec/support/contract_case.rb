@@ -13,7 +13,25 @@ module PoliPageContract
       "environment" => :environment, "apiKeyId" => :api_key_id, "format" => :format,
       "orientation" => :orientation, "locale" => :locale, "pageCount" => :page_count,
       "sizeBytes" => :size_bytes, "sha256" => :sha256, "createdAt" => :created_at, "metadata" => :metadata,
-      "presignedPdfUrl" => :presigned_pdf_url, "expiresAt" => :expires_at
+      "presignedPdfUrl" => :presigned_pdf_url, "expiresAt" => :expires_at,
+      "deleteAfter" => :delete_after, "storage" => :storage
+    }.freeze
+
+    # sdk-specification.md §7.9 (N-IDENTITY): wire name to reader.
+    IDENTITY_AUTH_FIELDS = {
+      "mode" => :mode, "keyType" => :key_type, "environment" => :environment, "role" => :role,
+      "expiresAt" => :expires_at, "projects" => :projects
+    }.freeze
+
+    SERVICE_ACCOUNT_FIELDS = { "id" => :id, "name" => :name }.freeze
+
+    IDENTITY_KEY_FIELDS = {
+      "id" => :id, "name" => :name, "prefix" => :prefix, "preview" => :preview,
+      "createdAt" => :created_at, "lastUsedAt" => :last_used_at
+    }.freeze
+
+    IDENTITY_ORG_FIELDS = {
+      "id" => :id, "slug" => :slug, "name" => :name, "tier" => :tier, "lifecycleStatus" => :lifecycle_status
     }.freeze
 
     THUMBNAIL_FIELDS = {
@@ -170,7 +188,7 @@ module PoliPageContract
     def call(client)
       method = @case.dig("call", "method")
       args = PoliPageContract.substitute(@case.dig("call", "args"), @origin)
-      invoker = INVOKERS.fetch(method) { raise UnsupportedMethodError, "unknown SDK method in the contract: #{method}" }
+      invoker = INVOKERS.fetch(method) { raise ContractError, "unknown SDK method in the contract: #{method}" }
       instance_exec(client, args, &invoker)
     end
 
@@ -182,6 +200,8 @@ module PoliPageContract
         bytes(body)
       end,
       "render.document" => ->(client, args) { descriptor(client.render.document(**kwargs(args, 0))) },
+      "render.preview" => ->(client, args) { preview(client.render.preview(**kwargs(args, 0))) },
+      "auth.whoami" => ->(client, _args) { identity(client.auth.whoami) },
       "documents.get" => ->(client, args) { descriptor(client.documents.get(string_arg(args, 0))) },
       "documents.preview" => ->(client, args) { preview(client.documents.preview(string_arg(args, 0))) },
       "documents.thumbnails" => lambda do |client, args|
@@ -222,6 +242,16 @@ module PoliPageContract
     # SDK returns them (`metadata` included: it must come back unchanged).
     def descriptor(value)
       DESCRIPTOR_FIELDS.transform_values { |reader| value.public_send(reader) }
+    end
+
+    # N-IDENTITY: `{ auth, key, org }` with the §7.9 fields only.
+    def identity(value)
+      auth = IDENTITY_AUTH_FIELDS.transform_values { |reader| value.auth.public_send(reader) }
+      account = value.auth.service_account
+      auth["serviceAccount"] = account && SERVICE_ACCOUNT_FIELDS.transform_values { |r| account.public_send(r) }
+      { "auth" => auth,
+        "key" => IDENTITY_KEY_FIELDS.transform_values { |reader| value.key.public_send(reader) },
+        "org" => IDENTITY_ORG_FIELDS.transform_values { |reader| value.org.public_send(reader) } }
     end
 
     # N-PREVIEW.

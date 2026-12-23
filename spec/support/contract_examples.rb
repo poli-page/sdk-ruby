@@ -15,9 +15,9 @@ RSpec.shared_examples "the API contract file" do
     expect(PoliPageContract::NORMALIZATIONS_USED - allowed).to eq([])
   end
 
-  it "lists in spec/contract-skip.json only cases this suite runs" do
-    unknown = suite.skip_list.keys - suite.running_ids
-    expect(unknown).to eq([]), "not cases this suite runs, remove them from contract-skip.json: #{unknown}"
+  it "has a PoliPage::ErrorCodes constant for every reserved code" do
+    known = PoliPage::ErrorCodes.constants.map { |name| PoliPage::ErrorCodes.const_get(name) }
+    expect(suite.contract.fetch("reservedCodes").keys - known).to eq([])
   end
 
   it "has the SDK messages of the policy" do
@@ -39,8 +39,12 @@ RSpec.shared_examples "the API contract file" do
   end
 end
 
-# One example per `kind: "sdk"` case, named by its id.
+# One example per `kind: "sdk"` case, named by its id, then the check that
+# they all passed. Include it in an `order: :defined` group.
 RSpec.shared_examples "the API contract cases" do
+  passed = []
+  let(:passed_ids) { passed }
+
   def check_case(kase)
     run = PoliPageContract::CaseRun.new(kase).run
     events, requests, check_result = PoliPageContract.expected_prefix(kase)
@@ -63,26 +67,20 @@ RSpec.shared_examples "the API contract cases" do
     expect(run.result).to eq(PoliPageContract.substitute(kase.dig("expect", "result"), run.origin))
   end
 
-  # A listed case must still fail (or call a method this SDK does not
-  # expose); once it passes, the run fails until it leaves the list.
-  def check_listed_case(kase, reason)
-    begin
-      check_case(kase)
-    rescue RSpec::Expectations::ExpectationNotMetError, PoliPageContract::UnsupportedMethodError
-      skip "listed in spec/contract-skip.json: #{reason}"
-    end
-    raise "#{kase["id"]} passes now: remove it from spec/contract-skip.json"
-  end
-
   PoliPageContract.suite.sdk_cases.each do |kase|
     it kase["id"] do
-      suite = PoliPageContract.suite
-      unless suite.running_ids.include?(kase["id"])
+      unless PoliPageContract.suite.running_ids.include?(kase["id"])
         skip "policy.cancellationSdks does not list #{PoliPageContract::SDK_NAME}"
       end
 
-      reason = suite.skip_list[kase["id"]]
-      reason ? check_listed_case(kase, reason) : check_case(kase)
+      check_case(kase)
+      passed_ids << kase["id"]
     end
+  end
+
+  # Last, as the group is `order: :defined`: a case that was filtered out,
+  # skipped or failed is missing from the passed ids.
+  it "passed every case this SDK runs" do
+    expect(passed_ids).to match_array(PoliPageContract.suite.running_ids)
   end
 end

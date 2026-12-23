@@ -9,14 +9,10 @@ require_relative "mock_http_server"
 # Runs the cases of the Poli Page API contract (https://github.com/poli-page/api-contract)
 # against PoliPage::Client. See spec/contract/contract_spec.rb.
 module PoliPageContract
-  # The contract file, or the skip list, is not something this harness can run.
+  # The contract file is not something this harness can run.
   class ContractError < StandardError; end
 
-  # The case calls an SDK method this SDK does not expose. Only a case listed
-  # in spec/contract-skip.json may raise it without failing the run.
-  class UnsupportedMethodError < ContractError; end
-
-  KNOWN_FORMAT_VERSION = 2
+  KNOWN_FORMAT_VERSION = 3
 
   # This SDK's name in `policy.cancellationSdks`.
   SDK_NAME = "ruby"
@@ -24,22 +20,19 @@ module PoliPageContract
   # The client's key when a case sets no `apiKey`.
   TEST_API_KEY = "pp_sandbox_00000000000000000000000000000000"
 
-  SKIP_LIST_PATH = File.expand_path("../contract-skip.json", __dir__)
-
   # The normalizations this harness applies; each must be in `policy.normalizations`.
   NORMALIZATIONS_USED = %w[
-    N-STATUS-NULL N-REQID-NULL N-BYTES N-DELETE-NULL N-THUMBS-ARRAY N-PREVIEW N-DESCRIPTOR N-DURATION-MS
+    N-STATUS-NULL N-REQID-NULL N-BYTES N-DELETE-NULL N-THUMBS-ARRAY N-PREVIEW N-IDENTITY N-DESCRIPTOR N-DURATION-MS
     N-PROOF N-VERIFY
   ].freeze
 
-  # The loaded contract and the skip list, as the spec reads them.
+  # The loaded contract, as the spec reads it.
   class Suite
-    attr_reader :contract, :policy, :skip_list
+    attr_reader :contract, :policy
 
     def initialize(path)
       @contract = PoliPageContract.load_contract(path)
       @policy = @contract.fetch("policy")
-      @skip_list = PoliPageContract.load_skip_list
     end
 
     def all_cases
@@ -80,23 +73,12 @@ module PoliPageContract
                          "(this harness reads format #{KNOWN_FORMAT_VERSION}): update spec/support/contract_harness.rb"
   end
 
-  def load_skip_list(path = SKIP_LIST_PATH)
-    parsed = JSON.parse(File.read(path))
-    raise ContractError, "spec/contract-skip.json must be an object of case id to reason" unless parsed.is_a?(Hash)
-
-    parsed.each do |id, reason|
-      next if reason.is_a?(String) && !reason.strip.empty?
-
-      raise ContractError, "spec/contract-skip.json: #{id.inspect} needs a reason"
-    end
-    parsed
-  end
-
   # Whether `kase` runs in this SDK: a `requires: "cancellation"` case only
-  # in the SDKs of `policy.cancellationSdks`.
+  # in the SDKs of `policy.cancellationSdks`. A `requires: "localProjectCheck"`
+  # case runs: this SDK checks `project` itself (sdk-specification.md §5.4).
   def runs?(kase, policy)
     case kase["requires"]
-    when nil then true
+    when nil, "localProjectCheck" then true
     when "cancellation" then policy.fetch("cancellationSdks").include?(SDK_NAME)
     else raise ContractError, "unknown case requirement #{kase["requires"].inspect}"
     end

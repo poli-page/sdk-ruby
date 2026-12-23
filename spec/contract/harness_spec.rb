@@ -15,8 +15,8 @@ RSpec.describe PoliPageContract do
   describe ".load_contract" do
     it "rejects a formatVersion it does not know" do
       Dir.mktmpdir do |dir|
-        expect { described_class.load_contract(write_json(dir, { "formatVersion" => 3 })) }
-          .to raise_error(PoliPageContract::ContractError, /formatVersion 3 is not supported/)
+        expect { described_class.load_contract(write_json(dir, { "formatVersion" => 4 })) }
+          .to raise_error(PoliPageContract::ContractError, /formatVersion 4 is not supported/)
       end
     end
 
@@ -28,21 +28,6 @@ RSpec.describe PoliPageContract do
         expect { described_class.load_contract(File.join(dir, "bad.json")) }
           .to raise_error(PoliPageContract::ContractError, /cannot be read as JSON/)
       end
-    end
-  end
-
-  describe ".load_skip_list" do
-    it "needs a reason for every listed case" do
-      Dir.mktmpdir do |dir|
-        path = write_json(dir, { "network.drop" => " " })
-        expect do
-          described_class.load_skip_list(path)
-        end.to raise_error(PoliPageContract::ContractError, /needs a reason/)
-      end
-    end
-
-    it "is an object of case id to reason in the repository" do
-      expect(described_class.load_skip_list).to be_a(Hash)
     end
   end
 
@@ -60,11 +45,23 @@ RSpec.describe PoliPageContract do
   end
 
   describe ".runs?" do
-    it "runs a cancellation case only in the SDKs of policy.cancellationSdks" do
-      kase = { "requires" => "cancellation" }
-      expect(described_class.runs?(kase, { "cancellationSdks" => %w[node go] })).to be false
-      expect(described_class.runs?(kase, { "cancellationSdks" => %w[ruby] })).to be true
-      expect { described_class.runs?({ "requires" => "x" }, {}) }.to raise_error(PoliPageContract::ContractError)
+    where_cases = {
+      "a case with no requirement" => [nil, [], true],
+      "a localProjectCheck case, as this SDK checks project" => ["localProjectCheck", [], true],
+      "a cancellation case, this SDK not listed" => ["cancellation", %w[node go], false],
+      "a cancellation case, this SDK listed" => ["cancellation", %w[ruby], true]
+    }
+
+    where_cases.each do |name, (requirement, sdks, runs)|
+      it "answers #{runs} for #{name}" do
+        kase = { "requires" => requirement }
+        expect(described_class.runs?(kase, { "cancellationSdks" => sdks })).to be runs
+      end
+    end
+
+    it "rejects a requirement it does not know" do
+      expect { described_class.runs?({ "requires" => "x" }, {}) }
+        .to raise_error(PoliPageContract::ContractError, /unknown case requirement/)
     end
   end
 
@@ -104,11 +101,10 @@ RSpec.describe PoliPageContract do
       expect(with_call_ms(479).describe_call_duration(480)).to eq("only 479 ms")
     end
 
-    it "raises UnsupportedMethodError, a ContractError, for a method this SDK does not expose" do
-      kase = { "call" => { "method" => "auth.whoami", "args" => [] } }
+    it "rejects a method this SDK does not expose" do
+      kase = { "call" => { "method" => "documents.list", "args" => [] } }
       expect { described_class.new(kase).send(:call, nil) }
-        .to raise_error(PoliPageContract::UnsupportedMethodError, /auth\.whoami/)
-      expect(PoliPageContract::UnsupportedMethodError).to be < PoliPageContract::ContractError
+        .to raise_error(PoliPageContract::ContractError, /documents\.list/)
     end
   end
 end
