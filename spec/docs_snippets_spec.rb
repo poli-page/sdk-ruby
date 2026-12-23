@@ -17,7 +17,8 @@ module DocsSnippets
     "yaml" => []
   }.freeze
 
-  FENCE = /^[ \t]*```(?<lang>\S*)\n(?<body>.*?)^[ \t]*```$/m
+  # What follows the language (a title, line markers) is not part of it.
+  FENCE = /^[ \t]*```[ \t]*(?<lang>[\w-]*)[^\n]*\n(?<body>.*?)^[ \t]*```[ \t]*$/m
 
   module_function
 
@@ -26,7 +27,11 @@ module DocsSnippets
   end
 
   def fences(page)
-    read(page).to_enum(:scan, FENCE).map { Regexp.last_match }
+    fences_in(read(page))
+  end
+
+  def fences_in(source)
+    source.to_enum(:scan, FENCE).map { Regexp.last_match }
   end
 
   def unknown_lines(fence)
@@ -36,6 +41,20 @@ module DocsSnippets
 end
 
 RSpec.describe PoliPage do
+  {
+    "a language alone" => "```ruby\nputs 1\n```\n",
+    "a title after the language" => "```ruby title=\"app.rb\"\nputs 1\n```\n",
+    "line markers against the language" => "```ruby{1}\nputs 1\n```\n",
+    "a space before the language" => "``` ruby\nputs 1\n```\n",
+    "spaces after the closing fence" => "```ruby\nputs 1\n```  \n"
+  }.each do |form, source|
+    it "sees a Ruby fence with #{form}" do
+      fences = DocsSnippets.fences_in(source)
+
+      expect(fences.map { |fence| [fence[:lang], fence[:body]] }).to eq([["ruby", "puts 1\n"]])
+    end
+  end
+
   DocsSnippets::PAGES.each do |page|
     it "#{page} holds only allow-listed lines in its shell, JSON and YAML fences" do
       others = DocsSnippets.fences(page).reject { |fence| fence[:lang] == "ruby" }

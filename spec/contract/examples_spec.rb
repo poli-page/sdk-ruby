@@ -148,6 +148,15 @@ RSpec.describe PoliPage::Client do
       end
     end
 
+    it "kills the thread of examples/docs/cancellation-thread.rb when the render outlasts the wait" do
+      worker = instance_double(Thread, join: nil, kill: nil)
+      allow(Thread).to receive(:new).and_return(worker)
+
+      run_example("examples/docs/cancellation-thread.rb")
+
+      expect(worker).to have_received(:kill)
+    end
+
     it "sends the retries and the last error of examples/docs/observability-metrics.rb to its hooks" do
       metrics = stub_const("Metrics", Module.new { def self.increment(_name, tags:) = tags })
       sentry = stub_const("Sentry", Module.new { def self.capture_exception(error) = error })
