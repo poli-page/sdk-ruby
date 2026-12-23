@@ -11,12 +11,12 @@
 # Timing is checked as lower bounds: the gap between requests on the server's
 # clock, and `expect.minCallMs` on the harness's own monotonic clock.
 #
-# `spec/contract-skip.json` maps the case ids allowed to fail to the reason. A
-# listed case that passes, or a listed id that is not a case this suite runs,
-# fails the run.
+# Every case has to pass: there is no skip list, and the last example compares
+# the passed ids with the contract's sdk ids, minus the `requires:
+# "cancellation"` cases `policy.cancellationSdks` does not give this SDK.
 #
 # Locally: `POLI_CONTRACT=/path/to/contract.json bundle exec rspec`. Without it
-# the suite is pending, except in CI, where a missing contract is an error.
+# the run fails.
 
 require_relative "../support/contract_harness"
 
@@ -25,16 +25,17 @@ RSpec.describe PoliPage::Client do
     around { |example| PoliPageSpec::RealNetwork.around(example) }
 
     if PoliPageContract.suite.nil?
-      it "needs POLI_CONTRACT in CI, and is pending without it locally" do
-        skip "API contract: set POLI_CONTRACT to a contract.json path to run it" if ENV.fetch("CI", "").empty?
-
-        message = 'POLI_CONTRACT is not set: in CI the "API contract" step must provide contract.json ' \
-                  "(poli-page/api-contract action, output `path`)"
-        expect(ENV.fetch("POLI_CONTRACT", "")).not_to be_empty, message
+      it "needs POLI_CONTRACT" do
+        expect(PoliPageContract.suite).not_to be_nil,
+                                              "POLI_CONTRACT is not set: set it to the path of the contract.json " \
+                                              "that api-contract.pin names"
       end
     else
       it_behaves_like "the API contract file"
-      it_behaves_like "the API contract cases"
+
+      describe "cases", order: :defined do
+        it_behaves_like "the API contract cases"
+      end
     end
   end
 end

@@ -21,6 +21,11 @@ module PoliPage
                        ?format: String?, ?orientation: String?,
                        ?locale: String?, ?metadata: Hash[untyped, untyped]?,
                        ?idempotency_key: String?) -> Enumerator[String, void]
+
+      def preview: (project: String, template: String, data: Hash[untyped, untyped],
+                    ?format: String?, ?orientation: String?,
+                    ?locale: String?, ?metadata: Hash[untyped, untyped]?,
+                    ?idempotency_key: String?) -> PoliPage::PreviewResult
     end
   end
 end

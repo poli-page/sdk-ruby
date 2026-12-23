@@ -1,6 +1,8 @@
 # frozen_string_literal: true
 
+require_relative "internal/preview_response"
 require_relative "models/document_descriptor"
+require_relative "models/preview_result"
 
 module PoliPage
   module Resources
@@ -45,9 +47,8 @@ module PoliPage
       #   pdf = doc.download_pdf
       def document(project:, template:, data:, format: nil, orientation: nil,
                    locale: nil, metadata: nil, idempotency_key: nil)
-        require_project!(project)
-        body = { project: project, template: template, data: data, metadata: metadata,
-                 format: format, orientation: orientation, locale: locale }.compact
+        body = render_body(project: project, template: template, data: data, metadata: metadata,
+                           format: format, orientation: orientation, locale: locale)
         parsed = @client.execute_post(Internal::Constants::PATH_RENDER,
                                       body: body, idempotency_key: idempotency_key)
         PoliPage::DocumentDescriptor.from_wire(parsed, client: @client)
@@ -112,7 +113,40 @@ module PoliPage
         @client.stream_bytes(desc.presigned_pdf_url, &block)
       end
 
+      # POST /v1/preview - the preview HTML of the published template for this
+      # input, e.g. for a live preview while a user types. Nothing is stored
+      # and nothing is billed: no document, no quota. A `sandbox` key's
+      # preview is watermarked like its renders. Takes the arguments of
+      # `#document`; the API ignores `metadata`.
+      #
+      # @return [PoliPage::PreviewResult] `{ html:, page_count: }`
+      # @raise  [PoliPage::InvalidOptionsError] `PROJECT_REQUIRED_FOR_DOCUMENT` when `project` is nil or empty
+      # @raise  [PoliPage::ValidationError] on 400
+      # @raise  [PoliPage::APIError]        on 413 `DOCUMENT_TOO_LARGE` (the preview HTML is over the API's limit)
+      # @raise  [PoliPage::RateLimitError]  on 429 (previews have their own rate window)
+      #
+      # @example
+      #   preview = client.render.preview(
+      #     project: "billing", template: "invoice",
+      #     data:    { invoiceNumber: "INV-001" }
+      #   )
+      #   File.write("preview.html", preview.html)
+      def preview(project:, template:, data:, format: nil, orientation: nil,
+                  locale: nil, metadata: nil, idempotency_key: nil)
+        body = render_body(project: project, template: template, data: data, metadata: metadata,
+                           format: format, orientation: orientation, locale: locale)
+        response = @client.execute_post_raw(Internal::Constants::PATH_PREVIEW,
+                                            body: body, idempotency_key: idempotency_key)
+        PoliPage::PreviewResult.new(**Internal::PreviewResponse.read(response))
+      end
+
       private
+
+      # The body of a render or a preview: the render fields that are set.
+      def render_body(**fields)
+        require_project!(fields[:project])
+        fields.compact
+      end
 
       # Ruby cannot make `project` non-nil in its signature: a missing or
       # empty one raises before any request (sdk-specification.md §5.4).

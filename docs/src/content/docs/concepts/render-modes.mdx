@@ -31,7 +31,17 @@ The SDK renames only its own keywords for the wire. The keys inside `data:` and 
 
 ## Previews and inline HTML
 
-The API renders published templates only. To preview a template or render inline HTML while you design it, use the playground at [play.poli.page](https://play.poli.page). `client.documents.preview(id)` returns the stored HTML of a document you already rendered.
+`client.render.preview` takes the same keywords as a render and returns the preview HTML of the published template (`preview.html`, `preview.page_count`), for example for a live preview while a user types. Nothing is stored and nothing is billed.
+
+```ruby
+preview = client.render.preview(
+  project:  "billing",
+  template: "invoice",
+  data:     { invoiceNumber: "INV-001" }
+)
+```
+
+The API renders published templates only. To try a template or inline HTML while you design it, use the playground at [play.poli.page](https://play.poli.page). `client.documents.preview(id)` returns the stored HTML of a document you already rendered.
 
 ## Example
 

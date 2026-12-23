@@ -219,7 +219,9 @@ client.render.pdf(project: "billing", template: "invoice", data: data)
 `render.preview`, `PreviewResult` and `InlineModeInput` are gone: the API
 renders published templates only. Preview a template or render inline HTML
 in the playground, <https://play.poli.page>. `documents.preview(id)`, the
-stored HTML of a document you already rendered, stays.
+stored HTML of a document you already rendered, stays. A later release adds a
+new `render.preview`, for published templates only (see
+[CHANGELOG.md](CHANGELOG.md)).
 
 ### Types
 

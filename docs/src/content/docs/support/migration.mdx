@@ -31,7 +31,7 @@ The SDK follows the Poli Page API contract v1.3.0. The full guide is in [`MIGRAT
 
 - Keys: the `pp_test_` and `pp_sa_` prefixes are gone. Create a key in the environment you render in; a `sandbox` key replaces a test key.
 - `version:` is removed from `render.pdf`, `render.pdf_stream`, `render.document` and `render_to_file`, and `DocumentDescriptor#version` is gone. Publish the project to the key's environment instead of pinning a version.
-- `render.preview` and inline HTML are removed. Preview templates and inline HTML in the playground at [play.poli.page](https://play.poli.page). `documents.preview(id)` stays.
+- `render.preview` and inline HTML are removed. Preview templates and inline HTML in the playground at [play.poli.page](https://play.poli.page). `documents.preview(id)` stays. A later release adds a new `render.preview`, for published templates only (see the changelog).
 - `ProjectModeInput` is renamed `RenderInput`; `InlineModeInput` is removed.
 - Error codes: `GONE` becomes `DOCUMENT_GONE`, `PAYMENT_REQUIRED` becomes `ORGANIZATION_PAYMENT_GRACE`, and the version codes are gone. See [Errors](../../production/errors/).
 - `documents.thumbnails` no longer checks its options on the client: an out-of-bounds option raises `PoliPage::ValidationError` from the API instead of `PoliPage::InvalidOptionsError`.

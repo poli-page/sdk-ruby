@@ -12,6 +12,10 @@ Breaking releases (minor bumps while on 0.x) are summarized in
 
 ### Added
 
+- `client.render.preview(**input)` (`POST /v1/preview`) returns a `PoliPage::PreviewResult` (`html`, `page_count`):
+  the preview HTML of a published template, with nothing stored or billed.
+- `client.auth.whoami` (`GET /v1/me`) returns a `PoliPage::Identity` (`auth`, `key`, `org`): who the client's key is,
+  in which organization and environment.
 - Known API codes `PROJECT_TOO_LARGE` (400), `UPLOAD_NOT_FOUND` (404), `UPLOAD_CHECKSUM_MISMATCH` (409) and
   `UPLOAD_FILE_MISSING` (409), none retried, in `PoliPage::ErrorCodes`.
 - `DocumentDescriptor#delete_after` (ISO 8601 String, or nil when the document is never deleted) and
@@ -21,10 +25,8 @@ Breaking releases (minor bumps while on 0.x) are summarized in
 
 ### Changed
 
-- The SDK passes the API contract v0.26.0-dev.1. The routes `POST /v1/preview`,
-  `POST /v1/projects/:project/uploads`, the publish route and `GET /v1/me` are not exposed by this SDK: the
-  contract's `render.preview` and `auth.whoami` cases are in `spec/contract-skip.json`, and the contract has no
-  SDK case for the others.
+- The SDK passes every case of the API contract v0.29.0-dev.2 (contract format 3), with no skip list. The publish
+  and upload routes are not exposed by this SDK, and the contract has no SDK case for them.
 
 ## [0.19.0] - 2026-12-05
 

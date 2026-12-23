@@ -58,6 +58,14 @@ RSpec.describe PoliPage::Internal::Wire do
     end
   end
 
+  describe ".build" do
+    it "builds a Data: an absent member nil, an unknown field dropped, a nested one as given" do
+      type = Data.define(:id, :name, :child)
+      built = described_class.build(type, { id: "a", child: { raw: 1 }, extra: 1 }, child: :built)
+      expect(built.to_h).to eq(id: "a", name: nil, child: :built)
+    end
+  end
+
   describe ".from_wire (camelCase → snake_case incoming)" do
     it "transforms top-level string keys to snake_case symbols" do
       expect(described_class.from_wire({ "totalPages" => 3, "environment" => "draft" }))

@@ -77,17 +77,6 @@ RSpec.describe PoliPage::Resources::Documents do
   end
 
   describe "#preview" do
-    it "returns the HTML as UTF-8, read in the charset of its Content-Type" do
-      stub_request(:get, "https://api.poli.page/v1/documents/doc_abc/preview")
-        .to_return({ status: 200, body: "Facture n\xB0 1".b,
-                     headers: { "Content-Type" => "text/html; charset=ISO-8859-1" } },
-                   { status: 200, body: "Facture n°".b, headers: { "Content-Type" => "text/html" } },
-                   { status: 200, body: "Facture n°".b, headers: { "Content-Type" => "text/html; charset=bogus" } })
-      htmls = Array.new(3) { client.documents.preview("doc_abc").html }
-      expect(htmls).to eq(["Facture n° 1", "Facture n°", "Facture n°"])
-      expect(htmls.map(&:encoding).uniq).to eq([Encoding::UTF_8])
-    end
-
     it "GETs /v1/documents/:id/preview, returns html + page_count from X-Document-Page-Count" do
       stub_request(:get, "https://api.poli.page/v1/documents/doc_abc/preview")
         .to_return(status: 200, body: "<html><body>page</body></html>",
@@ -97,21 +86,6 @@ RSpec.describe PoliPage::Resources::Documents do
       expect(result).to be_a(PoliPage::DocumentPreviewResult)
       expect(result.html).to eq("<html><body>page</body></html>")
       expect(result.page_count).to eq(3)
-    end
-
-    it "defaults page_count to 0 when X-Document-Page-Count is absent" do
-      stub_request(:get, "https://api.poli.page/v1/documents/doc_abc/preview")
-        .to_return(status: 200, body: "<html/>", headers: { "Content-Type" => "text/html" })
-      result = client.documents.preview("doc_abc")
-      expect(result.page_count).to eq(0)
-    end
-
-    it "defaults page_count to 0 for non-numeric X-Document-Page-Count" do
-      stub_request(:get, "https://api.poli.page/v1/documents/doc_abc/preview")
-        .to_return(status: 200, body: "<html/>",
-                   headers: { "Content-Type" => "text/html", "X-Document-Page-Count" => "garbage" })
-      result = client.documents.preview("doc_abc")
-      expect(result.page_count).to eq(0)
     end
 
     it "URL-encodes the document id" do

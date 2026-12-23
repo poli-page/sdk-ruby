@@ -1,5 +1,7 @@
 # frozen_string_literal: true
 
+require_relative "../internal/wire"
+
 module PoliPage
   # The document a proof is about (sdk-specification.md §7.7). `state` is an
   # open set (`available`, `deleted` or `expired` today): it comes back as
@@ -51,20 +53,12 @@ module PoliPage
     # @return [PoliPage::DocumentProofResult]
     def from_wire(parsed)
       raw = parsed.fetch(:proof)
-      proof = DocumentProof.new(
-        **pick(DocumentProof, raw),
-        document: DocumentProofDocument.new(**pick(DocumentProofDocument, raw.fetch(:document))),
-        hashes: DocumentProofHashes.new(**pick(DocumentProofHashes, raw.fetch(:hashes)))
+      proof = Internal::Wire.build(
+        DocumentProof, raw,
+        document: Internal::Wire.build(DocumentProofDocument, raw.fetch(:document)),
+        hashes: Internal::Wire.build(DocumentProofHashes, raw.fetch(:hashes))
       )
       new(proof: proof, jws: parsed.fetch(:jws))
-    end
-
-    private
-
-    # The members of `type` read from `hash`, the nested ones excluded
-    # (the caller builds them), an absent one as nil.
-    def pick(type, hash)
-      (type.members - %i[document hashes]).to_h { |name| [name, hash[name]] }
     end
   end
 end

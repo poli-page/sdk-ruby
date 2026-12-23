@@ -43,6 +43,13 @@ module PoliPage
         end
       end
 
+      # A `type` (a Data class) from a `from_wire` hash: a member the hash
+      # leaves out is nil, a field `type` does not have is dropped. `nested`
+      # gives the members the caller has already built.
+      def build(type, hash, **nested)
+        type.new(**type.members.to_h { |name| [name, hash[name]] }, **nested)
+      end
+
       def snake_to_camel(str)
         str.gsub(/_([a-z])/) { Regexp.last_match(1).upcase }
       end
