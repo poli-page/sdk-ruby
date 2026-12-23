@@ -21,8 +21,7 @@ SimpleCov.formatters = [
 
 SimpleCov.start do
   add_filter "/spec/"
-  # Documentation, not library code. The specs `load` an example once per
-  # branch and each load restarts its counts, so its figures would be wrong.
+  # The doc examples are not the library, and each `load` of one resets its counts.
   add_filter "/examples/"
   enable_coverage :branch
 

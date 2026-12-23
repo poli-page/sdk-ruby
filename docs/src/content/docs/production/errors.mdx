@@ -4,22 +4,16 @@ description: How the Poli Page SDK surfaces failures and how to handle each erro
 ---
 
 import ErrorTable from '@preset/components/ErrorTable.astro';
+import { Code } from '@astrojs/starlight/components';
+import errorsHierarchy from '@examples/docs/errors-hierarchy.rb?raw';
+import errorsPayload from '@examples/docs/errors-payload.rb?raw';
+import errorsRateLimit from '@examples/docs/errors-rate-limit.rb?raw';
 
 Every failure raised by the SDK is a `PoliPage::Error` subclass. Catch a specific subclass when you want narrow control (`rescue PoliPage::RateLimitError`), or `rescue PoliPage::Error` to handle every SDK failure at once. The `code:` reader is the machine-readable string; `request_id:` is what to quote on a support ticket.
 
 ## The error hierarchy
 
-```ruby
-require "poli_page"
-
-client = PoliPage::Client.new(api_key: ENV.fetch("POLI_PAGE_API_KEY"))
-
-begin
-  client.render.pdf(project: "billing", template: "invoice", data: {})
-rescue PoliPage::Error => e
-  warn "#{e.class}: #{e.code} (request_id=#{e.request_id})"
-end
-```
+<Code code={errorsHierarchy} lang="ruby" />
 
 HTTP status maps to a subclass via `PoliPage::Internal::HTTP.classify`:
 
@@ -84,34 +78,11 @@ The SDK's own messages are fixed texts: `Network request failed`, `Request timed
 
 `Error#to_payload` returns the HTTP body an integration answers with: exactly the keys `code:`, `message:`, `status:` and `requestId:`, the same JSON in every Poli Page SDK. `status:` is the API status, `503` for `network_error`, `504` for `timeout`, `502` for `invalid_response` (whose own `status` stays the real 2xx), and `nil` when unknown.
 
-```ruby
-rescue PoliPage::Error => e
-  e.to_payload
-  # => { code: "TEMPLATE_NOT_FOUND", message: "...", status: 404, requestId: "req_..." }
-end
-```
+<Code code={errorsPayload} lang="ruby" />
 
 ## Example
 
-```ruby
-require "poli_page"
-
-client = PoliPage::Client.new(api_key: ENV.fetch("POLI_PAGE_API_KEY"))
-
-begin
-  pdf = client.render.pdf(
-    project:  "billing",
-    template: "invoice",
-    data:     { invoiceNumber: "INV-001" }
-  )
-rescue PoliPage::RateLimitError => e
-  # Custom strategy beyond the SDK's built-in retries.
-  warn "rate limited (request_id=#{e.request_id}); backing off"
-rescue PoliPage::Error => e
-  warn "render failed: #{e.code} (#{e.class})"
-  raise
-end
-```
+<Code code={errorsRateLimit} lang="ruby" />
 
 ## See also
 - [Retries and idempotency](../retries-and-idempotency/)

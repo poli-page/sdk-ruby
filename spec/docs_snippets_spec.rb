@@ -9,21 +9,26 @@ module DocsSnippets
 
   PAGES = %w[
     concepts/authentication concepts/configuration concepts/output-handling concepts/render-modes
-    getting-started/install
+    getting-started/install getting-started/quick-start production/cancellation production/errors
+    production/observability production/retries-and-idempotency
   ].map { |slug| "docs/src/content/docs/#{slug}.mdx" }.freeze
 
   # Every line a shell, JSON or YAML fence may hold; comments are free.
   ALLOWED_LINES = {
     "sh" => ["bundle install", "gem install poli-page", "ruby examples/demo.rb"],
-    "bash" => ["bundle install", "gem install poli-page"],
+    "bash" => [
+      "bundle install",
+      "gem install poli-page",
+      "export POLI_PAGE_API_KEY=pp_sandbox_x   # replace with your full key"
+    ],
     "json" => [],
     "yaml" => []
   }.freeze
 
   MARKER = /[ \t]*<!-- example: (?<file>\S+) -->\n/
 
-  # An opening line may carry attributes after its language (`title="…"`).
-  FENCE = /^(?:#{MARKER})?(?<indent>[ \t]*)```(?<lang>[\w+-]*)[^\n]*\n(?<body>.*?)^[ \t]*```$/m
+  # What follows the language (a title, line markers) is not part of it.
+  FENCE = /^(?:#{MARKER})?(?<indent>[ \t]*)```[ \t]*(?<lang>[\w+-]*)[^\n]*\n(?<body>.*?)^[ \t]*```[ \t]*$/m
 
   module_function
 
@@ -32,11 +37,11 @@ module DocsSnippets
   end
 
   def fences(page)
-    scan(read(page))
+    fences_in(read(page))
   end
 
-  def scan(text)
-    text.to_enum(:scan, FENCE).map { Regexp.last_match }
+  def fences_in(source)
+    source.to_enum(:scan, FENCE).map { Regexp.last_match }
   end
 
   def unknown_lines(fence)
@@ -46,11 +51,18 @@ module DocsSnippets
 end
 
 RSpec.describe PoliPage do
-  ["```ruby", '```ruby title="Gemfile"', "```ruby {2}", "```ruby{2}"].each do |opening|
-    it "sees a Ruby fence opened with #{opening}" do
-      fences = DocsSnippets.scan("#{opening}\nputs 1\n```\n")
+  {
+    "a language alone" => "```ruby\nputs 1\n```\n",
+    "a title after the language" => "```ruby title=\"app.rb\"\nputs 1\n```\n",
+    "line markers against the language" => "```ruby{1}\nputs 1\n```\n",
+    "line markers after the language" => "```ruby {2}\nputs 1\n```\n",
+    "a space before the language" => "``` ruby\nputs 1\n```\n",
+    "spaces after the closing fence" => "```ruby\nputs 1\n```  \n"
+  }.each do |form, source|
+    it "sees a Ruby fence with #{form}" do
+      fences = DocsSnippets.fences_in(source)
 
-      expect(fences.map { |fence| fence[:lang] }).to eq(["ruby"])
+      expect(fences.map { |fence| [fence[:lang], fence[:body]] }).to eq([["ruby", "puts 1\n"]])
     end
   end
 

@@ -5,9 +5,10 @@ require "tmpdir"
 
 require_relative "../support/contract_harness"
 
-# Every example the README and the docs pages show is run as written, with the
-# API and the storage answered by the contract's success cases: a renamed method
-# or keyword fails here. Needs POLI_CONTRACT, like contract_spec.rb.
+# Every file of examples/, those the README and the docs pages show included, is
+# run as written, with the API and the storage answered by the contract's success
+# cases: a renamed method or keyword fails here. Needs POLI_CONTRACT, like
+# contract_spec.rb.
 module DocumentedExamples
   ROOT = File.expand_path("../..", __dir__)
 
@@ -54,9 +55,30 @@ module DocumentedExamples
       [404, "DOCUMENT_NOT_FOUND", "Answer 404"],
       [410, "DOCUMENT_GONE", "Answer 410"]
     ],
+    "errors-hierarchy" => [
+      [404, "TEMPLATE_NOT_FOUND", "PoliPage::NotFoundError: TEMPLATE_NOT_FOUND"]
+    ],
     "errors-payload" => [
       [404, "DOCUMENT_NOT_FOUND", '404 {"code":"DOCUMENT_NOT_FOUND"']
+    ],
+    "errors-rate-limit" => [
+      [429, "RATE_LIMIT_EXCEEDED", "rate limited"]
     ]
+  }.freeze
+
+  # File of examples/docs/ => what it prints before it re-raises an error it has
+  # no branch for.
+  RE_RAISED = {
+    "errors-by-class" => "",
+    "errors-predicates" => "",
+    "errors-codes" => "",
+    "errors-rate-limit" => "render failed: TEMPLATE_NOT_FOUND"
+  }.freeze
+
+  # File of examples/docs/ => what it prints when every attempt times out.
+  TIMEOUT_BRANCHES = {
+    "cancellation-client-timeout" => "request timed out after 5s",
+    "cancellation-example" => "render did not complete in time"
   }.freeze
 
   # The SDK swallows what a hook raises, so only its output shows a hook works.
@@ -132,11 +154,13 @@ RSpec.describe PoliPage::Client do
       end
     end
 
-    %w[errors-by-class errors-predicates errors-codes].each do |name|
+    DocumentedExamples::RE_RAISED.each do |name, printed|
       it "lets examples/docs/#{name}.rb re-raise an error it has no branch for" do
         stub_api_error(404, "TEMPLATE_NOT_FOUND")
+        out = StringIO.new
 
-        expect { run_example("examples/docs/#{name}.rb") }.to raise_error(PoliPage::NotFoundError)
+        expect { run_example("examples/docs/#{name}.rb", out) }.to raise_error(PoliPage::NotFoundError)
+        expect(out.string).to include(printed)
       end
     end
 
@@ -155,6 +179,36 @@ RSpec.describe PoliPage::Client do
       allow(Timeout).to receive(:timeout).with(10).and_raise(Timeout::Error)
 
       expect(run_example("examples/docs/cancellation-timeout.rb")).to include("took more than 10 s")
+    end
+
+    DocumentedExamples::TIMEOUT_BRANCHES.each do |name, printed|
+      it "runs the timeout branch of examples/docs/#{name}.rb" do
+        allow(PoliPage::Internal::HTTP).to receive(:sleep_at_least)
+        stub_request(:any, /api\.poli\.page/).to_timeout
+
+        expect(run_example("examples/docs/#{name}.rb")).to include(printed)
+      end
+    end
+
+    it "kills the thread of examples/docs/cancellation-thread.rb when the render outlasts the wait" do
+      worker = instance_double(Thread, join: nil, kill: nil)
+      allow(Thread).to receive(:new).and_return(worker)
+
+      run_example("examples/docs/cancellation-thread.rb")
+
+      expect(worker).to have_received(:kill)
+    end
+
+    it "sends the retries and the last error of examples/docs/observability-metrics.rb to its hooks" do
+      metrics = stub_const("Metrics", Module.new { def self.increment(_name, tags:) = tags })
+      sentry = stub_const("Sentry", Module.new { def self.capture_exception(error) = error })
+      allow(metrics).to receive(:increment)
+      allow(sentry).to receive(:capture_exception)
+      stub_api_error(500, "INTERNAL_ERROR")
+
+      expect { run_example("examples/docs/observability-metrics.rb") }.to raise_error(PoliPage::APIError)
+      expect(metrics).to have_received(:increment).with("polipage.retry", tags: { code: "INTERNAL_ERROR" }).twice
+      expect(sentry).to have_received(:capture_exception).with(PoliPage::APIError).once
     end
   end
 end

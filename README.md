@@ -56,7 +56,8 @@ pdf = client.render.pdf(
   template: "welcome",
   data:     { name: "SDK Demo" }
 )
-puts "rendered #{pdf.bytesize} bytes" # pdf is a binary-encoded String
+
+puts "#{pdf.bytesize} bytes"
 ```
 
 Every organization gets a `getting-started` project, published into its
