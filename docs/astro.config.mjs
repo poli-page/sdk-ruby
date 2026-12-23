@@ -20,6 +20,9 @@ import { rehypeInlineCodeBreaks } from './src/preset/theme/inline-code-breaks.js
 // shared CSS path (`@preset/styles/poli-page.css`).
 const presetRoot = fileURLToPath(new URL('./src/preset', import.meta.url));
 
+// The pages embed the files of the repository's examples/ with `?raw`.
+const examplesRoot = fileURLToPath(new URL('../examples', import.meta.url));
+
 // The site has no home page (`/` redirects to Install), but the vendored lint
 // still lists `index.mdx` as a required page. Drop it from the SDK profile here
 // rather than edit the vendored preset; remove this once a preset copy no longer requires it.
@@ -37,7 +40,7 @@ export default defineConfig({
   redirects: { '/': '/sdk-ruby/getting-started/install/' },
   vite: {
     resolve: {
-      alias: { '@preset': presetRoot },
+      alias: { '@preset': presetRoot, '@examples': examplesRoot },
     },
   },
   markdown: {

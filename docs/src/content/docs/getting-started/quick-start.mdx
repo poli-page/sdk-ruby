@@ -4,6 +4,9 @@ description: Render your first PDF with the Poli Page Ruby SDK in under 30 secon
 ---
 
 import ApiKeyCallout from '@preset/components/ApiKeyCallout.astro';
+import { Code } from '@astrojs/starlight/components';
+import quickStart from '@examples/docs/quick-start.rb?raw';
+import quickStartBinwrite from '@examples/docs/quick-start-binwrite.rb?raw';
 
 This page walks through your first render — from key to PDF — without touching the dashboard. It uses the `getting-started` project that every organization gets in its `sandbox` environment.
 
@@ -21,17 +24,7 @@ See [Authentication](../../concepts/authentication/) for the key format and what
 
 ## Render a PDF
 
-```ruby
-require "poli_page"
-
-client = PoliPage::Client.new(api_key: ENV.fetch("POLI_PAGE_API_KEY"))
-
-pdf = client.render.pdf(
-  project:  "getting-started",
-  template: "welcome",
-  data:     { name: "SDK Demo" }
-)
-```
+<Code code={quickStart} lang="ruby" />
 
 `pdf` is a binary-encoded `String` of PDF bytes. Write it to disk, upload it to S3, or return it from a Rails controller.
 
@@ -43,19 +36,7 @@ There is no version to pick: a render uses the project's copy published in the A
 
 ## Example
 
-```ruby
-require "poli_page"
-
-client = PoliPage::Client.new(api_key: ENV.fetch("POLI_PAGE_API_KEY"))
-
-pdf = client.render.pdf(
-  project:  "getting-started",
-  template: "welcome",
-  data:     { name: "SDK Demo" }
-)
-
-File.binwrite("welcome.pdf", pdf)
-```
+<Code code={quickStartBinwrite} lang="ruby" />
 
 ## See also
 - [Authentication](../../concepts/authentication/)
