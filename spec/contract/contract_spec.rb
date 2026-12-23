@@ -26,14 +26,15 @@ RSpec.describe PoliPage::Client do
 
     if PoliPageContract.suite.nil?
       it "needs POLI_CONTRACT" do
-        raise PoliPageContract::ContractError,
-              "POLI_CONTRACT is not set: set it to the path of the contract.json that api-contract.pin names"
+        expect(PoliPageContract.suite).not_to be_nil,
+                                              "POLI_CONTRACT is not set: set it to the path of the contract.json " \
+                                              "that api-contract.pin names"
       end
     else
       it_behaves_like "the API contract file"
 
       describe "cases", order: :defined do
-        include_examples "the API contract cases"
+        it_behaves_like "the API contract cases"
       end
     end
   end

@@ -18,6 +18,64 @@ module PoliPage
     def self.new: (html: String, page_count: Integer) -> DocumentPreviewResult
   end
 
+  class PreviewResult < Data
+    attr_reader html: String
+    attr_reader page_count: Integer
+
+    def self.new: (html: String, page_count: Integer) -> PreviewResult
+  end
+
+  class IdentityServiceAccount < Data
+    attr_reader id: String
+    attr_reader name: String
+
+    def self.new: (id: String, name: String) -> IdentityServiceAccount
+  end
+
+  class IdentityAuth < Data
+    attr_reader mode: String
+    attr_reader key_type: String
+    attr_reader environment: String
+    attr_reader role: String?
+    attr_reader expires_at: String?
+    attr_reader projects: Array[String]?
+    attr_reader service_account: IdentityServiceAccount?
+
+    def self.new: (mode: String, key_type: String, environment: String, role: String?, expires_at: String?,
+                   projects: Array[String]?, service_account: IdentityServiceAccount?) -> IdentityAuth
+  end
+
+  class IdentityKey < Data
+    attr_reader id: String
+    attr_reader name: String
+    attr_reader prefix: String
+    attr_reader preview: String
+    attr_reader created_at: String
+    attr_reader last_used_at: String?
+
+    def self.new: (id: String, name: String, prefix: String, preview: String, created_at: String,
+                   last_used_at: String?) -> IdentityKey
+  end
+
+  class IdentityOrg < Data
+    attr_reader id: String
+    attr_reader slug: String
+    attr_reader name: String
+    attr_reader tier: String
+    attr_reader lifecycle_status: String
+
+    def self.new: (id: String, slug: String, name: String, tier: String, lifecycle_status: String) -> IdentityOrg
+  end
+
+  class Identity < Data
+    attr_reader auth: IdentityAuth
+    attr_reader key: IdentityKey
+    attr_reader org: IdentityOrg
+
+    def self.new: (auth: IdentityAuth, key: IdentityKey, org: IdentityOrg) -> Identity
+    def self.from_wire: (Hash[Symbol, untyped] parsed) -> Identity
+  end
+
   class Thumbnail < Data
     attr_reader page: Integer
     attr_reader width: Integer

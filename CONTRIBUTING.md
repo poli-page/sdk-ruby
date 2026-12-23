@@ -53,9 +53,9 @@ curl -fsSLo /tmp/contract.json \
 POLI_CONTRACT=/tmp/contract.json bundle exec rspec
 ```
 
-Without `POLI_CONTRACT` the suite is pending locally and fails in CI.
-`spec/contract-skip.json` lists the case ids allowed to fail, each with its
-reason; a listed case that passes fails the run until it is removed.
+Without `POLI_CONTRACT` the run fails, locally, in the `pre-push` hook and in
+CI. Every case has to pass: there is no skip list, and the last example
+compares the passed case ids with the contract's.
 
 ## Integration tests
 

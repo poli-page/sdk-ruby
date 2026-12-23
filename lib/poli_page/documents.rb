@@ -3,6 +3,7 @@
 require "digest"
 require "uri"
 
+require_relative "internal/preview_response"
 require_relative "models/document_descriptor"
 require_relative "models/document_preview_result"
 require_relative "models/document_proof"
@@ -48,9 +49,7 @@ module PoliPage
       #   puts "#{stored.page_count} pages"
       def preview(id)
         response = @client.execute_get_raw("#{path_for(id)}/preview")
-        page_count_header = response.headers[Internal::Constants::HEADER_DOCUMENT_PAGE_COUNT]
-        page_count = page_count_header.to_s.match?(/\A\d+\z/) ? page_count_header.to_i : 0
-        PoliPage::DocumentPreviewResult.new(html: html_text(response), page_count: page_count)
+        PoliPage::DocumentPreviewResult.new(**Internal::PreviewResponse.read(response))
       end
 
       # POST /v1/documents/:id/thumbnails — the API expects the options nested
@@ -197,17 +196,6 @@ module PoliPage
         yield
       rescue *FILE_READ_ERRORS => e
         raise PoliPage::FileReadError.new(cause: e)
-      end
-
-      # Net::HTTP hands the body over as binary. Read it in the `charset` of
-      # its `Content-Type` (UTF-8, what the API sends, when there is none or
-      # it is unknown) and return it as UTF-8.
-      def html_text(response)
-        charset = response.headers["content-type"].to_s[/charset="?([^";\s]+)/i, 1]
-        encoding = charset ? Encoding.find(charset) : Encoding::UTF_8
-        response.body.to_s.dup.force_encoding(encoding).encode(Encoding::UTF_8, invalid: :replace, undef: :replace)
-      rescue ArgumentError
-        response.body.to_s.dup.force_encoding(Encoding::UTF_8)
       end
 
       # Ruby 3.2+ `URI.encode_uri_component` matches JS `encodeURIComponent`

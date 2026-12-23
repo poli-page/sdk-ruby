@@ -11,6 +11,7 @@ module PoliPage
     attr_reader timeout: Numeric
     attr_reader render: PoliPage::Resources::Render
     attr_reader documents: PoliPage::Resources::Documents
+    attr_reader auth: PoliPage::Resources::Auth
 
     def initialize: (api_key: String, ?base_url: String, ?max_retries: Integer,
                      ?retry_delay: Numeric, ?timeout: Numeric,
@@ -25,6 +26,9 @@ module PoliPage
 
     # @api private
     def execute_post: (String path, body: Hash[untyped, untyped], ?idempotency_key: String?) -> Hash[Symbol, untyped]
+
+    # @api private
+    def execute_post_raw: (String path, body: Hash[untyped, untyped], ?idempotency_key: String?) -> untyped
 
     # @api private
     def execute_get: (String path) -> Hash[Symbol, untyped]

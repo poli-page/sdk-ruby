@@ -9,6 +9,8 @@ module PoliPage
     module Constants
       # API paths (relative to the configured base URL).
       PATH_RENDER           = "/v1/render"
+      PATH_PREVIEW          = "/v1/preview"
+      PATH_ME               = "/v1/me"
       PATH_DOCUMENTS        = "/v1/documents"
       PATH_INTEGRITY_VERIFY = "/v1/integrity/verify"
 
@@ -53,8 +55,7 @@ module PoliPage
       HEADER_REQUEST_ID      = "x-request-id"
       HEADER_RETRY_AFTER     = "retry-after"
 
-      # Document-preview response header carrying the page count
-      # (mirrors Node `documents.ts:75-77`).
+      # Response header of both previews carrying the page count.
       HEADER_DOCUMENT_PAGE_COUNT = "x-document-page-count"
     end
   end

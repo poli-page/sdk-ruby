@@ -12,11 +12,12 @@ require_relative "internal/uuid"
 require_relative "internal/wire"
 require_relative "render"
 require_relative "documents"
+require_relative "auth"
 
 module PoliPage
   # Main entry point — orchestrates retries, fires hooks, and delegates HTTP
-  # execution to `PoliPage::Internal::Transport`. The `render` and `documents`
-  # resource namespaces hold a reference to this client and delegate request
+  # execution to `PoliPage::Internal::Transport`. The `render`, `documents` and
+  # `auth` resource namespaces hold a reference to this client and delegate request
   # execution back through it.
   #
   # Thread-safety: configuration is immutable after `#initialize`; each
@@ -48,7 +49,7 @@ module PoliPage
   class Client
     include Internal::PresignedFetch
 
-    attr_reader :base_url, :max_retries, :retry_delay, :timeout, :render, :documents
+    attr_reader :base_url, :max_retries, :retry_delay, :timeout, :render, :documents, :auth
 
     def initialize(api_key:, base_url: Internal::Constants::DEFAULT_BASE_URL,
                    max_retries: Internal::Constants::DEFAULT_MAX_RETRIES,
@@ -90,10 +91,17 @@ module PoliPage
     #
     # @api private
     def execute_post(path, body:, idempotency_key: nil)
+      parse_json_response(execute_post_raw(path, body: body, idempotency_key: idempotency_key))
+    end
+
+    # `#execute_post` returning the raw `Internal::Transport::Response`, for
+    # `render.preview`, which gets `text/html`.
+    #
+    # @api private
+    def execute_post_raw(path, body:, idempotency_key: nil)
       wire_body = JSON.generate(Internal::Wire.to_wire(body, Internal::Wire::PAYLOAD_KEYS))
-      response = run_with_retry(method: :post, path: path, body: wire_body,
-                                idempotency_key: idempotency_key || Internal::UUID.generate)
-      parse_json_response(response)
+      run_with_retry(method: :post, path: path, body: wire_body,
+                     idempotency_key: idempotency_key || Internal::UUID.generate)
     end
 
     # Execute a GET request against `path`. Returns the parsed
@@ -101,8 +109,7 @@ module PoliPage
     #
     # @api private
     def execute_get(path)
-      response = run_with_retry(method: :get, path: path, body: nil, idempotency_key: nil)
-      parse_json_response(response)
+      parse_json_response(execute_get_raw(path))
     end
 
     # Execute a DELETE request against `path`. Returns nil on 2xx; the
@@ -115,7 +122,7 @@ module PoliPage
     end
 
     # Execute a GET request and return the raw `Internal::Transport::Response`
-    # (body + headers) without JSON parsing. Used by `documents.preview` which
+    # (body + headers) without JSON parsing. Used by `documents.preview`, which
     # gets `text/html` directly plus the page count via the
     # `X-Document-Page-Count` response header.
     #
@@ -131,6 +138,7 @@ module PoliPage
                                            proxy: @proxy, ca_file: @ca_file, ca_path: @ca_path)
       @render = Resources::Render.new(self)
       @documents = Resources::Documents.new(self)
+      @auth = Resources::Auth.new(self)
     end
 
     def run_with_retry(method:, path:, body:, idempotency_key:)
@@ -150,8 +158,7 @@ module PoliPage
     end
 
     def record_failure(state, result)
-      state[:last_error] = result[:error]
-      state[:next_retry_after] = result[:retry_after]
+      state.update(last_error: result[:error], next_retry_after: result[:retry_after])
     end
 
     def sleep_before_retry(attempt, state)

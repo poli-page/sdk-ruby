@@ -77,9 +77,20 @@ pdf = client.render.pdf(
 )
 ```
 
-To preview a template or render inline HTML while you design it, use the
-playground: <https://play.poli.page>. The API and this SDK render published
-templates only.
+`client.render.preview` takes the same input and returns the preview HTML
+(`html`, `page_count`) without storing or billing anything, e.g. for a live
+preview while a user types:
+
+```ruby
+preview = client.render.preview(
+  project: "billing", template: "invoice",
+  data:    { invoiceNumber: "INV-001" }
+)
+preview.html # => "<!DOCTYPE html>..."
+```
+
+The API and this SDK render published templates only: to try a template or
+inline HTML while you design it, use the playground: <https://play.poli.page>.
 
 ### Write a PDF to disk
 
@@ -110,8 +121,8 @@ regular file (a directory, a FIFO, a device) fails before any render with
 ruby examples/demo.rb
 ```
 
-The demo renders `getting-started`/`welcome`, walks every public method
-end-to-end and writes the results to `examples/output/`. First run prompts
+The demo renders `getting-started`/`welcome`, walks the render and stored
+document methods end-to-end and writes the results to `examples/output/`. First run prompts
 for a `sandbox` key (`pp_sandbox_…`) and saves it to `.env` at the project
 root. Subsequent runs are silent. The `POLI_PAGE_API_KEY` env var wins over
 the file when set; `POLI_PAGE_BASE_URL` (optional) overrides the API host.
@@ -241,6 +252,9 @@ endpoint, `https://api.poli.page` by default or whatever you pass as
 `base_url:` (see [Configuration](#configuration)). The SDK passes the key
 through as a `Bearer` token and does not check its format.
 
+`client.auth.whoami` tells who the key is: `identity.auth` (`key_type`,
+`environment`, `role`, `projects`, …), `identity.key` and `identity.org`.
+
 ## Methods
 
 | Method                                          | Returns                            | Description                                         |
@@ -248,6 +262,7 @@ through as a `Bearer` token and does not check its format.
 | `client.render.pdf(**input)`                    | `String` (binary bytes)            | Render a PDF, return bytes                          |
 | `client.render.pdf_stream(**input) { \|c\| … }` | `Enumerator` or yields chunks      | Render and stream the response                      |
 | `client.render.document(**input)`               | `PoliPage::DocumentDescriptor`     | Render and return descriptor (skip auto-download)   |
+| `client.render.preview(**input)`                | `PoliPage::PreviewResult`          | Preview HTML, nothing stored or billed              |
 | `client.documents.get(id)`                      | `PoliPage::DocumentDescriptor`     | Retrieve a stored document                          |
 | `client.documents.preview(id)`                  | `PoliPage::DocumentPreviewResult`  | Stored document's paginated HTML                    |
 | `client.documents.thumbnails(id, **opts)`       | `Array<PoliPage::Thumbnail>`       | Page thumbnails (JPEG/PNG/WebP, base64)             |
@@ -257,6 +272,7 @@ through as a `Bearer` token and does not check its format.
 | `client.documents.verify_bytes(bytes)`          | `PoliPage::VerifyResult`           | Hash the bytes here, then `verify`                  |
 | `client.documents.verify_file(path)`            | `PoliPage::VerifyResult`           | Hash the file here (chunked), then `verify`         |
 | `client.render_to_file(path, **input)`          | `nil`                              | Render and stream to disk                           |
+| `client.auth.whoami`                            | `PoliPage::Identity`               | The key, its organization and environment           |
 
 ## Configuration
 

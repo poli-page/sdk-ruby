@@ -1,0 +1,9 @@
+module PoliPage
+  module Resources
+    class Auth
+      def initialize: (PoliPage::Client client) -> void
+
+      def whoami: () -> PoliPage::Identity
+    end
+  end
+end

@@ -240,8 +240,14 @@ module PoliPageContract
 
     # N-DESCRIPTOR: the §7.1 fields under their wire names, values as the
     # SDK returns them (`metadata` included: it must come back unchanged).
+    # A nil `storage` is left out, and a nil `deleteAfter` with it.
     def descriptor(value)
-      DESCRIPTOR_FIELDS.transform_values { |reader| value.public_send(reader) }
+      fields = DESCRIPTOR_FIELDS.transform_values { |reader| value.public_send(reader) }
+      return fields unless fields["storage"].nil?
+
+      fields.delete("storage")
+      fields.delete("deleteAfter") if fields["deleteAfter"].nil?
+      fields
     end
 
     # N-IDENTITY: `{ auth, key, org }` with the §7.9 fields only.

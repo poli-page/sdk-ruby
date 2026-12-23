@@ -39,6 +39,16 @@ client = PoliPage::Client.new(api_key: ENV.fetch("POLI_PAGE_API_KEY"))
 
 The SDK never reads `ENV["POLI_PAGE_API_KEY"]` implicitly. You always pass the key in. `#inspect` and `#to_s` redact the key so it never leaks into logs or backtraces.
 
+## Who is this key?
+
+`client.auth.whoami` returns a `PoliPage::Identity` with three parts: `auth` (`key_type` `standard` or `service`, `environment`, `role`, `expires_at`, `projects`, `service_account`), `key` (never its secret) and `org`. `auth.projects` lists the slugs a restricted key can reach, and is `nil` when it reaches every project.
+
+```ruby
+identity = client.auth.whoami
+identity.auth.environment # => "sandbox"
+identity.org.slug         # => "acme"
+```
+
 ## Example
 
 ```ruby

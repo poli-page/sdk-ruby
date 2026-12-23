@@ -11,8 +11,7 @@ RSpec.shared_examples "the API contract file" do
   end
 
   it "allows every normalization this suite applies" do
-    allowed = policy.fetch("normalizations").map { |n| n["id"] }
-    expect(PoliPageContract::NORMALIZATIONS_USED - allowed).to eq([])
+    expect(PoliPageContract::NORMALIZATIONS_USED - policy.fetch("normalizations")).to eq([])
   end
 
   it "has a PoliPage::ErrorCodes constant for every reserved code" do
@@ -42,8 +41,12 @@ end
 # One example per `kind: "sdk"` case, named by its id, then the check that
 # they all passed. Include it in an `order: :defined` group.
 RSpec.shared_examples "the API contract cases" do
-  passed = []
-  let(:passed_ids) { passed }
+  # The ids of the cases that passed, shared by the group's examples.
+  def self.passed_ids
+    @passed_ids ||= []
+  end
+
+  let(:passed_ids) { self.class.passed_ids }
 
   def check_case(kase)
     run = PoliPageContract::CaseRun.new(kase).run

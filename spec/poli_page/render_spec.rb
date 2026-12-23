@@ -1,17 +1,11 @@
 # frozen_string_literal: true
 
-# Ports sdk-node/tests/render.test.ts for the three render methods, which
-# all POST /v1/render.
+# Ports sdk-node/tests/render.test.ts: the three render methods, which all
+# POST /v1/render, and #preview on POST /v1/preview (sdk-specification.md §6.4).
 
 RSpec.describe PoliPage::Resources::Render do
   let(:client) { PoliPage::Client.new(api_key: "pp_sandbox_abc", max_retries: 0) }
   let(:descriptor_json) { DocumentDescriptorJSON.build }
-
-  it "has no #preview (POST /v1/render/preview was removed from the API)" do
-    expect(client.render).not_to respond_to(:preview)
-    expect(PoliPage.const_defined?(:PreviewResult)).to be false
-    expect(PoliPage::Internal::Constants.const_defined?(:PATH_RENDER_PREVIEW)).to be false
-  end
 
   describe "#document" do
     it "POSTs to /v1/render and returns a DocumentDescriptor" do
@@ -168,6 +162,44 @@ RSpec.describe PoliPage::Resources::Render do
           }
       end
       expect(stub).not_to have_been_requested
+    end
+  end
+
+  describe "#preview" do
+    let(:input) do
+      { project: "billing", template: "invoice", data: { customer_id: "c1" },
+        metadata: { customer_id: "c1" }, format: "A4", orientation: "landscape", locale: "fr-FR" }
+    end
+
+    it "POSTs the render body to /v1/preview and returns a PreviewResult" do
+      stub = stub_request(:post, "https://api.poli.page/v1/preview")
+             .with(headers: { "Idempotency-Key" => "abc" }) do |req|
+               JSON.parse(req.body) == {
+                 "project" => "billing", "template" => "invoice", "data" => { "customer_id" => "c1" },
+                 "metadata" => { "customer_id" => "c1" }, "format" => "A4",
+                 "orientation" => "landscape", "locale" => "fr-FR"
+               }
+             end
+             .to_return(status: 200, body: "<html/>",
+                        headers: { "Content-Type" => "text/html", "X-Document-Page-Count" => "2" })
+
+      result = client.render.preview(**input, idempotency_key: "abc")
+      expect(result).to eq(PoliPage::PreviewResult.new(html: "<html/>", page_count: 2))
+      expect(stub).to have_been_requested
+    end
+
+    it "raises PROJECT_REQUIRED_FOR_DOCUMENT before any request when project is empty" do
+      stub = stub_request(:post, "https://api.poli.page/v1/preview")
+      expect { client.render.preview(**input, project: "") }
+        .to raise_error(PoliPage::InvalidOptionsError, "project is required")
+      expect(stub).not_to have_been_requested
+    end
+
+    it "surfaces an API error as any render does" do
+      stub_request(:post, "https://api.poli.page/v1/preview")
+        .to_return(status: 413, body: '{"error":"DOCUMENT_TOO_LARGE","detail":"too large"}')
+      expect { client.render.preview(**input) }
+        .to raise_error(PoliPage::APIError) { |e| expect([e.code, e.status]).to eq(["DOCUMENT_TOO_LARGE", 413]) }
     end
   end
 
