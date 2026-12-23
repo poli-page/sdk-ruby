@@ -38,7 +38,7 @@ end
 RSpec.describe PoliPage do
   DocsSnippets::PAGES.each do |page|
     it "#{page} holds only allow-listed lines in its shell, JSON and YAML fences" do
-      others = DocsSnippets.fences(page).reject { |fence| %w[ruby text].include?(fence[:lang]) }
+      others = DocsSnippets.fences(page).reject { |fence| fence[:lang] == "ruby" }
 
       expect(others.flat_map { |fence| DocsSnippets.unknown_lines(fence) }).to eq([])
     end

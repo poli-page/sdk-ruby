@@ -5,9 +5,10 @@ require "tmpdir"
 
 require_relative "../support/contract_harness"
 
-# Every example the docs pages show is run as written, with the
-# API and the storage answered by the contract's success cases: a renamed method
-# or keyword fails here. Needs POLI_CONTRACT, like contract_spec.rb.
+# Every file of examples/, those the docs pages embed included, is run as
+# written, with the API and the storage answered by the contract's success cases:
+# a renamed method or keyword fails here. Needs POLI_CONTRACT, like
+# contract_spec.rb.
 module DocumentedExamples
   ROOT = File.expand_path("../..", __dir__)
 
