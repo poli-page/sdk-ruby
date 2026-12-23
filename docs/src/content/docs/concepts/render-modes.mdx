@@ -3,17 +3,16 @@ title: Render input
 description: Every render names a published project and template by slug, plus the data that fills the template.
 ---
 
+import { Code } from '@astrojs/starlight/components';
+import renderPdf from '@examples/render-pdf.rb?raw';
+import renderPreview from '@examples/render-preview.rb?raw';
+import renderOptions from '@examples/docs/render-options.rb?raw';
+
 Every render method (`render.pdf`, `render.pdf_stream`, `render.document`, and the `render_to_file` helper) takes the same keyword arguments, `PoliPage::RenderInput` in the [types reference](../../reference/types/): a `project:` slug, a `template:` slug inside it, and a `data:` hash that fills the template's placeholders.
 
 ## Required keywords
 
-```ruby
-pdf = client.render.pdf(
-  project:  "billing",
-  template: "invoice",
-  data:     { invoiceNumber: "INV-001", total: 1280 }
-)
-```
+<Code code={renderPdf} lang="ruby" />
 
 There is no version to pick: the API renders the project's copy published in the API key's environment (see [Authentication](../authentication/)). To render your own templates, publish the project to that environment first. A missing keyword, or an unknown one, raises `ArgumentError` before any request.
 
@@ -33,32 +32,13 @@ The SDK renames only its own keywords for the wire. The keys inside `data:` and 
 
 `client.render.preview` takes the same keywords as a render and returns the preview HTML of the published template (`preview.html`, `preview.page_count`), for example for a live preview while a user types. Nothing is stored and nothing is billed.
 
-```ruby
-preview = client.render.preview(
-  project:  "billing",
-  template: "invoice",
-  data:     { invoiceNumber: "INV-001" }
-)
-```
+<Code code={renderPreview} lang="ruby" />
 
 The API renders published templates only. To try a template or inline HTML while you design it, use the playground at [play.poli.page](https://play.poli.page). `client.documents.preview(id)` returns the stored HTML of a document you already rendered.
 
 ## Example
 
-```ruby
-require "poli_page"
-
-client = PoliPage::Client.new(api_key: ENV.fetch("POLI_PAGE_API_KEY"))
-
-invoice_pdf = client.render.pdf(
-  project:     "billing",
-  template:    "invoice",
-  data:        { invoiceNumber: "INV-001", total: 1280 },
-  format:      "A4",
-  orientation: "portrait",
-  metadata:    { customerId: "cust_123" }
-)
-```
+<Code code={renderOptions} lang="ruby" />
 
 ## See also
 - [Output handling](../output-handling/)

@@ -3,15 +3,17 @@ title: Install
 description: How to install the Poli Page Ruby SDK with Bundler or rubygems.
 ---
 
+import { Code } from '@astrojs/starlight/components';
+import gemfile from '@examples/docs/gemfile.rb?raw';
+import poliPageConstructor from '@examples/poli-page-constructor.rb?raw';
+
 The Poli Page Ruby SDK ships as `poli-page` on RubyGems. The gem's one runtime dependency is `base64` (a bundled gem since Ruby 3.4, used to decode thumbnail data); everything else is the Ruby stdlib (`net/http`, `json`, `uri`, `securerandom`, `logger`, `openssl`). It requires Ruby 3.2 or later.
 
 ## Install with Bundler
 
 Add to your `Gemfile`:
 
-```ruby
-gem "poli-page"
-```
+<Code code={gemfile} lang="ruby" />
 
 Then run:
 
@@ -31,11 +33,7 @@ The SDK targets Ruby 3.2 and tests against Ruby 3.2, 3.3, and 3.4 on Linux and m
 
 ## Example
 
-```ruby
-require "poli_page"
-
-client = PoliPage::Client.new(api_key: ENV.fetch("POLI_PAGE_API_KEY"))
-```
+<Code code={poliPageConstructor} lang="ruby" />
 
 ## See also
 - [Quick start](../quick-start/)

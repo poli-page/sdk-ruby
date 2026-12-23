@@ -5,9 +5,9 @@ require "tmpdir"
 
 require_relative "../support/contract_harness"
 
-# Every file of examples/, those the docs pages embed included, is run as
-# written, with the API and the storage answered by the contract's success cases:
-# a renamed method or keyword fails here. Needs POLI_CONTRACT, like
+# Every file of examples/, those the README and the docs pages show included, is
+# run as written, with the API and the storage answered by the contract's success
+# cases: a renamed method or keyword fails here. Needs POLI_CONTRACT, like
 # contract_spec.rb.
 module DocumentedExamples
   ROOT = File.expand_path("../..", __dir__)
@@ -32,6 +32,29 @@ module DocumentedExamples
   # File of examples/docs/ => the error answers that reach each of its
   # branches, and what it prints then.
   ERROR_BRANCHES = {
+    "errors-by-class" => [
+      [401, "INVALID_API_KEY", "Check the API key: INVALID_API_KEY"],
+      [429, "RATE_LIMIT_EXCEEDED", "Try again later"],
+      [400, "VALIDATION_ERROR", "Bad input: mocked VALIDATION_ERROR"],
+      [410, "DOCUMENT_GONE", "No longer available: DOCUMENT_GONE"],
+      [410, "ORGANIZATION_PURGED", "No longer available: ORGANIZATION_PURGED"]
+    ],
+    "errors-predicates" => [
+      [403, "FORBIDDEN", "Check the API key"],
+      [429, "RATE_LIMIT_EXCEEDED", "Try again later"],
+      [500, "INTERNAL_ERROR", "INTERNAL_ERROR 500"]
+    ],
+    "errors-codes" => [
+      [403, "ORGANIZATION_PAYMENT_GRACE", "unpaid invoices"],
+      [403, "ORGANIZATION_CANCELLED", "read-only"],
+      [410, "ORGANIZATION_PURGED", "has been purged"],
+      [401, "API_KEY_EXPIRED", "Key expired"],
+      [403, "PROJECT_OUT_OF_SCOPE", "restricted to other projects"],
+      [403, "PROJECT_ROLE_REQUIRED", "requiredRole"],
+      [403, "PROJECT_ACCESS_REQUIRES_PRO", "needs the Pro plan"],
+      [404, "DOCUMENT_NOT_FOUND", "Answer 404"],
+      [410, "DOCUMENT_GONE", "Answer 410"]
+    ],
     "errors-hierarchy" => [
       [404, "TEMPLATE_NOT_FOUND", "PoliPage::NotFoundError: TEMPLATE_NOT_FOUND"]
     ],
@@ -43,6 +66,15 @@ module DocumentedExamples
     ]
   }.freeze
 
+  # File of examples/docs/ => what it prints before it re-raises an error it has
+  # no branch for.
+  RE_RAISED = {
+    "errors-by-class" => "",
+    "errors-predicates" => "",
+    "errors-codes" => "",
+    "errors-rate-limit" => "render failed: TEMPLATE_NOT_FOUND"
+  }.freeze
+
   # File of examples/docs/ => what it prints when every attempt times out.
   TIMEOUT_BRANCHES = {
     "cancellation-client-timeout" => "request timed out after 5s",
@@ -51,6 +83,7 @@ module DocumentedExamples
 
   # The SDK swallows what a hook raises, so only its output shows a hook works.
   HOOK_OUTPUT = {
+    "configuration" => ["retry attempt 2 after 0ms"],
     "observability-hooks" => ["polipage.retry code:INTERNAL_ERROR", "polipage.error code:INTERNAL_ERROR"]
   }.freeze
 end
@@ -81,8 +114,8 @@ RSpec.describe PoliPage::Client do
     # Runs the file in a scratch directory that holds an `invoice.pdf`, its
     # constants kept apart, and what it prints collected in `out`.
     def run_example(file, out = StringIO.new)
-      path = File.join(DocumentedExamples::ROOT, file)
       streams = [$stdout, $stderr]
+      path = File.join(DocumentedExamples::ROOT, file)
       begin
         $stdout = $stderr = out
         Dir.mktmpdir do |dir|
@@ -121,12 +154,14 @@ RSpec.describe PoliPage::Client do
       end
     end
 
-    it "lets examples/docs/errors-rate-limit.rb re-raise an error it has no branch for" do
-      stub_api_error(404, "TEMPLATE_NOT_FOUND")
-      out = StringIO.new
+    DocumentedExamples::RE_RAISED.each do |name, printed|
+      it "lets examples/docs/#{name}.rb re-raise an error it has no branch for" do
+        stub_api_error(404, "TEMPLATE_NOT_FOUND")
+        out = StringIO.new
 
-      expect { run_example("examples/docs/errors-rate-limit.rb", out) }.to raise_error(PoliPage::NotFoundError)
-      expect(out.string).to include("render failed: TEMPLATE_NOT_FOUND")
+        expect { run_example("examples/docs/#{name}.rb", out) }.to raise_error(PoliPage::NotFoundError)
+        expect(out.string).to include(printed)
+      end
     end
 
     DocumentedExamples::HOOK_OUTPUT.each do |name, printed|
@@ -137,6 +172,13 @@ RSpec.describe PoliPage::Client do
         expect { run_example("examples/docs/#{name}.rb", out) }.to raise_error(PoliPage::APIError)
         expect(out.string).to include(*printed)
       end
+    end
+
+    it "runs the deadline branch of examples/docs/cancellation-timeout.rb" do
+      allow(Timeout).to receive(:timeout).and_call_original
+      allow(Timeout).to receive(:timeout).with(10).and_raise(Timeout::Error)
+
+      expect(run_example("examples/docs/cancellation-timeout.rb")).to include("took more than 10 s")
     end
 
     DocumentedExamples::TIMEOUT_BRANCHES.each do |name, printed|

@@ -2,7 +2,7 @@
 
 # Demonstrates: client.render_to_file — stream a rendered PDF straight to
 # disk with bounded memory. Parent directories are created automatically;
-# the partial file is removed on render error.
+# on error, the target file is left as it was.
 require "poli_page"
 
 client = PoliPage::Client.new(api_key: ENV.fetch("POLI_PAGE_API_KEY"))

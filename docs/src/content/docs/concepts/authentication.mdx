@@ -3,7 +3,11 @@ title: Authentication
 description: How the Poli Page Ruby SDK authenticates with the API, and how a key selects its environment.
 ---
 
+import { Code } from '@astrojs/starlight/components';
 import ApiKeyCallout from '@preset/components/ApiKeyCallout.astro';
+import poliPageConstructor from '@examples/poli-page-constructor.rb?raw';
+import authWhoami from '@examples/auth-whoami.rb?raw';
+import quickStart from '@examples/docs/quick-start.rb?raw';
 
 The Poli Page Ruby SDK authenticates every request with a bearer token. An API key belongs to exactly one environment of your organization, and the API renders the project's copy published in that environment.
 
@@ -33,9 +37,7 @@ Every key hits the same endpoint, `https://api.poli.page` by default or whatever
 
 ## Passing the key
 
-```ruby
-client = PoliPage::Client.new(api_key: ENV.fetch("POLI_PAGE_API_KEY"))
-```
+<Code code={poliPageConstructor} lang="ruby" />
 
 The SDK never reads `ENV["POLI_PAGE_API_KEY"]` implicitly. You always pass the key in. `#inspect` and `#to_s` redact the key so it never leaks into logs or backtraces.
 
@@ -43,19 +45,11 @@ The SDK never reads `ENV["POLI_PAGE_API_KEY"]` implicitly. You always pass the k
 
 `client.auth.whoami` returns a `PoliPage::Identity` with three parts: `auth` (`key_type` `standard` or `service`, `environment`, `role`, `expires_at`, `projects`, `service_account`), `key` (never its secret) and `org`. `auth.projects` lists the slugs a restricted key can reach, and is `nil` when it reaches every project.
 
-```ruby
-identity = client.auth.whoami
-identity.auth.environment # => "sandbox"
-identity.org.slug         # => "acme"
-```
+<Code code={authWhoami} lang="ruby" />
 
 ## Example
 
-```ruby
-require "poli_page"
-
-client = PoliPage::Client.new(api_key: ENV.fetch("POLI_PAGE_API_KEY"))
-```
+<Code code={quickStart} lang="ruby" />
 
 ## See also
 - [Configuration](../configuration/)
