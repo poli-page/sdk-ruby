@@ -69,6 +69,16 @@ export POLI_PAGE_API_KEY=pp_sandbox_...   # a sandbox key; the specs render gett
 INTEGRATION=1 bundle exec rspec spec/integration
 ```
 
+## Ruby examples in the docs
+
+The Ruby snippets of the README and of the docs pages listed in
+`spec/docs_snippets_spec.rb` are files of `examples/` (those written for the
+docs are in `examples/docs/`). A docs page embeds the file with `?raw`; the
+README holds a copy under an `<!-- example: <file> -->` marker, so edit the
+file and its copy together. `spec/docs_snippets_spec.rb` checks the pages, and
+`spec/contract/examples_spec.rb` runs every example against the contract's
+answers (it needs `POLI_CONTRACT`).
+
 ## Adding a public method
 
 1. Port the corresponding test from `sdk-node/tests/` into a new spec
