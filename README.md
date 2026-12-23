@@ -56,7 +56,7 @@ pdf = client.render.pdf(
   template: "welcome",
   data:     { name: "SDK Demo" }
 )
-# pdf is a binary-encoded String
+puts "rendered #{pdf.bytesize} bytes" # pdf is a binary-encoded String
 ```
 
 Every organization gets a `getting-started` project, published into its
@@ -373,7 +373,7 @@ rescue PoliPage::RateLimitError => e
 rescue PoliPage::ValidationError => e
   logger.error("Bad input: #{e.message}")
 rescue PoliPage::GoneError => e
-  logger.warn("Document gone: #{e.code}")
+  logger.warn("No longer available: #{e.code}")
 rescue PoliPage::Error
   raise
 end
@@ -577,6 +577,7 @@ CLIENT = PoliPage::Client.new(api_key: ENV.fetch("POLI_PAGE_API_KEY")).freeze
 pdfs = %w[INV-001 INV-002].map do |id|
   Thread.new { CLIENT.render.pdf(project: "billing", template: "invoice", data: { invoiceNumber: id }) }
 end.map(&:value)
+puts "rendered #{pdfs.sum(&:bytesize)} bytes"
 ```
 
 Build the client once at boot. Don't construct a new client per request.

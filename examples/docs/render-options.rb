@@ -10,3 +10,4 @@ invoice_pdf = client.render.pdf(
   orientation: "portrait",
   metadata:    { customerId: "cust_123" }
 )
+File.binwrite("invoice.pdf", invoice_pdf)

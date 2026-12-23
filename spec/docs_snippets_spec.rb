@@ -20,7 +20,10 @@ module DocsSnippets
     "yaml" => []
   }.freeze
 
-  FENCE = /^(?:[ \t]*<!-- example: (?<file>\S+) -->\n)?(?<indent>[ \t]*)```(?<lang>\S*)\n(?<body>.*?)^[ \t]*```$/m
+  MARKER = /[ \t]*<!-- example: (?<file>\S+) -->\n/
+
+  # An opening line may carry attributes after its language (`title="…"`).
+  FENCE = /^(?:#{MARKER})?(?<indent>[ \t]*)```(?<lang>[\w+-]*)[^\n]*\n(?<body>.*?)^[ \t]*```$/m
 
   module_function
 
@@ -29,7 +32,11 @@ module DocsSnippets
   end
 
   def fences(page)
-    read(page).to_enum(:scan, FENCE).map { Regexp.last_match }
+    scan(read(page))
+  end
+
+  def scan(text)
+    text.to_enum(:scan, FENCE).map { Regexp.last_match }
   end
 
   def unknown_lines(fence)
@@ -39,6 +46,14 @@ module DocsSnippets
 end
 
 RSpec.describe PoliPage do
+  ["```ruby", '```ruby title="Gemfile"', "```ruby {2}", "```ruby{2}"].each do |opening|
+    it "sees a Ruby fence opened with #{opening}" do
+      fences = DocsSnippets.scan("#{opening}\nputs 1\n```\n")
+
+      expect(fences.map { |fence| fence[:lang] }).to eq(["ruby"])
+    end
+  end
+
   ["README.md", *DocsSnippets::PAGES].each do |page|
     it "#{page} holds only allow-listed lines in its shell, JSON and YAML fences" do
       others = DocsSnippets.fences(page).reject { |fence| %w[ruby text].include?(fence[:lang]) }

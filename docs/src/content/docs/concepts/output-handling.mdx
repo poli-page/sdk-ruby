@@ -9,6 +9,7 @@ import renderPdfStream from '@examples/render-pdf-stream.rb?raw';
 import renderToFile from '@examples/render-to-file.rb?raw';
 import renderDocument from '@examples/render-document.rb?raw';
 import documentRetention from '@examples/docs/document-retention.rb?raw';
+import storedDocuments from '@examples/docs/stored-documents.rb?raw';
 
 The SDK gives you four ways to handle a rendered PDF: in-memory bytes, a stream of chunks, a write-to-disk helper, or a stored document on the server. Pick the one that matches how your code consumes the output.
 
@@ -48,7 +49,7 @@ The client's `timeout:` bounds the download of the PDF too. For `download_pdf` a
 
 ## Example
 
-<Code code={renderToFile} lang="ruby" />
+<Code code={storedDocuments} lang="ruby" />
 
 ## See also
 - [Cancellation](../../production/cancellation/)

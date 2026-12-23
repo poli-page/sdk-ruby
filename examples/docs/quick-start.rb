@@ -7,4 +7,4 @@ pdf = client.render.pdf(
   template: "welcome",
   data:     { name: "SDK Demo" }
 )
-# pdf is a binary-encoded String
+puts "rendered #{pdf.bytesize} bytes" # pdf is a binary-encoded String

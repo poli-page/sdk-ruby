@@ -7,6 +7,7 @@ import { Code } from '@astrojs/starlight/components';
 import ApiKeyCallout from '@preset/components/ApiKeyCallout.astro';
 import poliPageConstructor from '@examples/poli-page-constructor.rb?raw';
 import authWhoami from '@examples/auth-whoami.rb?raw';
+import quickStart from '@examples/docs/quick-start.rb?raw';
 
 The Poli Page Ruby SDK authenticates every request with a bearer token. An API key belongs to exactly one environment of your organization, and the API renders the project's copy published in that environment.
 
@@ -48,7 +49,7 @@ The SDK never reads `ENV["POLI_PAGE_API_KEY"]` implicitly. You always pass the k
 
 ## Example
 
-<Code code={poliPageConstructor} lang="ruby" />
+<Code code={quickStart} lang="ruby" />
 
 ## See also
 - [Configuration](../configuration/)

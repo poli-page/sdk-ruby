@@ -13,7 +13,7 @@ rescue PoliPage::RateLimitError => e
 rescue PoliPage::ValidationError => e
   logger.error("Bad input: #{e.message}")
 rescue PoliPage::GoneError => e
-  logger.warn("Document gone: #{e.code}")
+  logger.warn("No longer available: #{e.code}")
 rescue PoliPage::Error
   raise
 end

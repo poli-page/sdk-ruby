@@ -35,7 +35,8 @@ module DocumentedExamples
       [401, "INVALID_API_KEY", "Check the API key: INVALID_API_KEY"],
       [429, "RATE_LIMIT_EXCEEDED", "Try again later"],
       [400, "VALIDATION_ERROR", "Bad input: mocked VALIDATION_ERROR"],
-      [410, "DOCUMENT_GONE", "Document gone: DOCUMENT_GONE"]
+      [410, "DOCUMENT_GONE", "No longer available: DOCUMENT_GONE"],
+      [410, "ORGANIZATION_PURGED", "No longer available: ORGANIZATION_PURGED"]
     ],
     "errors-predicates" => [
       [403, "FORBIDDEN", "Check the API key"],
@@ -45,7 +46,7 @@ module DocumentedExamples
     "errors-codes" => [
       [403, "ORGANIZATION_PAYMENT_GRACE", "unpaid invoices"],
       [403, "ORGANIZATION_CANCELLED", "read-only"],
-      [403, "ORGANIZATION_PURGED", "has been purged"],
+      [410, "ORGANIZATION_PURGED", "has been purged"],
       [401, "API_KEY_EXPIRED", "Key expired"],
       [403, "PROJECT_OUT_OF_SCOPE", "restricted to other projects"],
       [403, "PROJECT_ROLE_REQUIRED", "requiredRole"],
@@ -92,17 +93,19 @@ RSpec.describe PoliPage::Client do
     # constants kept apart, and what it prints collected in `out`.
     def run_example(file, out = StringIO.new)
       streams = [$stdout, $stderr]
-      $stdout = $stderr = out
       path = File.join(DocumentedExamples::ROOT, file)
-      Dir.mktmpdir do |dir|
-        Dir.chdir(dir) do
-          File.write("invoice.pdf", "%PDF-1.4")
-          load path, Module.new
+      begin
+        $stdout = $stderr = out
+        Dir.mktmpdir do |dir|
+          Dir.chdir(dir) do
+            File.write("invoice.pdf", "%PDF-1.4")
+            load path, Module.new
+          end
         end
+      ensure
+        $stdout, $stderr = streams
       end
       out.string
-    ensure
-      $stdout, $stderr = streams
     end
 
     describe "against successful answers" do
