@@ -14,6 +14,10 @@ Breaking releases (minor bumps while on 0.x) are summarized in
 
 - `client.render.preview(**input)` (`POST /v1/preview`) returns a `PoliPage::PreviewResult` (`html`, `page_count`):
   the preview HTML of a published template, with nothing stored or billed.
+- `DocumentDescriptor#diagnostics`: what a render did without failing, as a list of `PoliPage::Diagnostic` (`kind`,
+  `message`, `element_id` for `clipped`, `path` for `missing-asset` and `dropped-font`). A kind the SDK does not know
+  is kept as is. It is `[]` when the API reports nothing, and nil when the body has no `diagnostics` (`documents.get`,
+  or an older API).
 - `client.auth.whoami` (`GET /v1/me`) returns a `PoliPage::Identity` (`auth`, `key`, `org`): who the client's key is,
   in which organization and environment.
 - Known API codes `PROJECT_TOO_LARGE` (400), `UPLOAD_NOT_FOUND` (404), `UPLOAD_CHECKSUM_MISMATCH` (409) and

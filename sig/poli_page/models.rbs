@@ -152,6 +152,15 @@ module PoliPage
     def self.from_wire: (Hash[Symbol, untyped] parsed) -> VerifyResult
   end
 
+  class Diagnostic < Data
+    attr_reader kind: String
+    attr_reader message: String
+    attr_reader element_id: String?
+    attr_reader path: String?
+
+    def self.new: (kind: String, message: String, element_id: String?, path: String?) -> Diagnostic
+  end
+
   class DocumentDescriptor < Data
     attr_reader document_id: String
     attr_reader organization_id: String
@@ -173,12 +182,15 @@ module PoliPage
     attr_reader expires_at: String
     attr_reader delete_after: String?
     attr_reader storage: String?
+    attr_reader diagnostics: Array[Diagnostic]?
     attr_reader _client: PoliPage::Client?
 
-    def self.new: (?sha256: String?, ?delete_after: String?, ?storage: String?, **untyped) -> DocumentDescriptor
+    def self.new: (?sha256: String?, ?delete_after: String?, ?storage: String?, ?diagnostics: Array[Diagnostic]?,
+                   **untyped) -> DocumentDescriptor
     def self.from_wire: (Hash[Symbol, untyped] parsed, client: PoliPage::Client) -> DocumentDescriptor
 
-    def initialize: (?sha256: String?, ?delete_after: String?, ?storage: String?, **untyped) -> void
+    def initialize: (?sha256: String?, ?delete_after: String?, ?storage: String?, ?diagnostics: Array[Diagnostic]?,
+                     **untyped) -> void
     def download_pdf: () -> String
     def to_h: () -> Hash[Symbol, untyped]
     def inspect: () -> String

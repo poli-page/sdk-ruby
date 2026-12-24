@@ -75,6 +75,51 @@ RSpec.describe PoliPage::DocumentDescriptor do
     end
   end
 
+  describe "#diagnostics" do
+    # A render response body, translated from the wire as the client does it.
+    def read(extra)
+      wire = PoliPage::Internal::Wire
+      body = JSON.parse(DocumentDescriptorJSON.build(**extra))
+      described_class.from_wire(wire.from_wire(body, wire::PAYLOAD_KEYS), client: nil).diagnostics
+    end
+
+    def diagnostic(kind, message, element_id: nil, path: nil)
+      PoliPage::Diagnostic.new(kind: kind, message: message, element_id: element_id, path: path)
+    end
+
+    it "reads what the render response says, keeping the entry's known keys", :aggregate_failures do
+      [
+        [{ diagnostics: [] }, []],
+        [{ diagnostics: [{ kind: "clipped", message: "clipped", elementId: "total" }] },
+         [diagnostic("clipped", "clipped", element_id: "total")]],
+        [{ diagnostics: [{ kind: "missing-asset", message: "not found", path: "img/logo.png" }] },
+         [diagnostic("missing-asset", "not found", path: "img/logo.png")]],
+        [{ diagnostics: [{ kind: "dropped-font", message: "dropped", path: "fonts/a.woff2" }] },
+         [diagnostic("dropped-font", "dropped", path: "fonts/a.woff2")]],
+        [{ diagnostics: [{ kind: "new-kind", message: "something", severity: "low" }] },
+         [diagnostic("new-kind", "something")]],
+        [{}, nil]
+      ].each do |extra, expected|
+        expect(read(extra)).to eq(expected)
+      end
+    end
+
+    it "is nil on a descriptor built without it" do
+      expect(described_class.new(**fields).diagnostics).to be_nil
+    end
+
+    it "is plain hashes in #to_h, so its JSON form keeps their fields", :aggregate_failures do
+      entry = diagnostic("clipped", "clipped", element_id: "total")
+      [
+        [[entry], [{ kind: "clipped", message: "clipped", element_id: "total", path: nil }]],
+        [[], []],
+        [nil, nil]
+      ].each do |diagnostics, expected|
+        expect(described_class.new(**fields, diagnostics: diagnostics).to_h[:diagnostics]).to eq(expected)
+      end
+    end
+  end
+
   it "has no version field" do
     expect(described_class.members).not_to include(:version)
   end
