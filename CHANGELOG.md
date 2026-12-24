@@ -25,8 +25,8 @@ Breaking releases (minor bumps while on 0.x) are summarized in
 
 ### Changed
 
-- The SDK passes every case of the API contract v0.29.0-dev.2 (contract format 3), with no skip list. The publish
-  and upload routes are not exposed by this SDK, and the contract has no SDK case for them.
+- The SDK passes every SDK case of the API contract v0.29.0-dev.6 (contract format 4), with no skip list. The
+  publish and upload routes are not exposed by this SDK, and the contract has no SDK case for them.
 
 ## [0.19.0] - 2026-12-05
 
