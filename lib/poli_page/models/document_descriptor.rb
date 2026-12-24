@@ -5,7 +5,8 @@ require_relative "../internal/wire"
 module PoliPage
   # Something a render did without failing: a clipped element, a missing
   # asset, a dropped font (sdk-specification.md §7.1). `kind` is an open set:
-  # a kind this SDK does not know is returned as the API sent it.
+  # an entry of a kind this SDK does not know is kept, its `kind` string as the
+  # API sent it; a field that is not a member below is dropped.
   Diagnostic = Data.define(
     :kind,       # "clipped", "missing-asset", "dropped-font", ...
     :message,
@@ -64,8 +65,9 @@ module PoliPage
       _client.fetch_bytes(presigned_pdf_url)
     end
 
+    # Plain values all the way down, so the hash can be logged or stored as JSON.
     def to_h
-      super.except(:_client)
+      super.except(:_client).merge(diagnostics: diagnostics&.map(&:to_h))
     end
 
     def inspect

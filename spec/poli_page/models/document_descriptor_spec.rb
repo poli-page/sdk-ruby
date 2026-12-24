@@ -107,6 +107,17 @@ RSpec.describe PoliPage::DocumentDescriptor do
     it "is nil on a descriptor built without it" do
       expect(described_class.new(**fields).diagnostics).to be_nil
     end
+
+    it "is plain hashes in #to_h, so its JSON form keeps their fields", :aggregate_failures do
+      entry = diagnostic("clipped", "clipped", element_id: "total")
+      [
+        [[entry], [{ kind: "clipped", message: "clipped", element_id: "total", path: nil }]],
+        [[], []],
+        [nil, nil]
+      ].each do |diagnostics, expected|
+        expect(described_class.new(**fields, diagnostics: diagnostics).to_h[:diagnostics]).to eq(expected)
+      end
+    end
   end
 
   it "has no version field" do
