@@ -12,7 +12,7 @@ module PoliPageContract
   # The contract file is not something this harness can run.
   class ContractError < StandardError; end
 
-  KNOWN_FORMAT_VERSION = 3
+  KNOWN_FORMAT_VERSION = 4
 
   # This SDK's name in `policy.cancellationSdks`.
   SDK_NAME = "ruby"

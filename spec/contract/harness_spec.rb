@@ -13,10 +13,19 @@ RSpec.describe PoliPageContract do
   end
 
   describe ".load_contract" do
-    it "rejects a formatVersion it does not know" do
+    it "loads formatVersion 4" do
       Dir.mktmpdir do |dir|
-        expect { described_class.load_contract(write_json(dir, { "formatVersion" => 4 })) }
-          .to raise_error(PoliPageContract::ContractError, /formatVersion 4 is not supported/)
+        expect(described_class.load_contract(write_json(dir, { "formatVersion" => 4 })))
+          .to eq({ "formatVersion" => 4 })
+      end
+    end
+
+    [3, 5].each do |version|
+      it "rejects formatVersion #{version}, which it does not know" do
+        Dir.mktmpdir do |dir|
+          expect { described_class.load_contract(write_json(dir, { "formatVersion" => version })) }
+            .to raise_error(PoliPageContract::ContractError, /formatVersion #{version} is not supported/)
+        end
       end
     end
 
