@@ -18,10 +18,11 @@ group :development, :test do
   # simplecov 1.3.3 fixes GHSA-22cm-mw22-5p4v, GHSA-4cj5-hmwx-r888 and
   # GHSA-v34c-wjr3-v6v9, and requires Ruby >= 3.3 while the gemspec supports
   # 3.2. Both gems stay in the lockfile and are not installed on 3.2, which
-  # runs the specs without coverage (see spec/spec_helper.rb).
+  # runs the specs without coverage (see spec/spec_helper.rb). The cap stays
+  # below 1.4, which requires Ruby >= 3.4.
   install_if -> { RUBY_VERSION >= "3.3" } do
-    gem "simplecov", "~> 1.3", ">= 1.3.3", require: false
-    # Emits coverage/coverage.lcov for the Codecov uploader (CI step in
+    gem "simplecov", "~> 1.3.3", require: false
+    # Emits coverage/lcov.info for the Codecov uploader (CI step in
     # `.github/workflows/ci.yml`). The HTML report under coverage/ is still
     # produced for local inspection.
     gem "simplecov-lcov", "~> 0.8", require: false
