@@ -4,7 +4,7 @@
 module ClientPage
   module_function
 
-  def build
+  def build(census)
     cls  = YARD::Registry.at("PoliPage::Client")
     lede =
       if cls && !cls.docstring.empty?
@@ -12,6 +12,8 @@ module ClientPage
       else
         "The Poli Page client — the single entry point to the Ruby SDK."
       end
+
+    methods = census.entries.map { |entry| "- [`#{entry.display}`](../methods/#{entry.slug}/)" }
 
     <<~MDX
       ---
@@ -29,14 +31,11 @@ module ClientPage
 
       The constructor takes a required `api_key:` plus a set of optional keyword arguments — see [Configuration](../../concepts/configuration/) for every field, or [`PoliPage::Client`](../types/) for the typed reference. The same client is safe to share across threads; build one at boot and reuse it.
 
-      ## Resource namespaces
+      ## Methods
 
-      The client exposes two resource namespaces:
+      `client.render` renders PDFs (in memory, streaming, or as a stored document) and previews; `client.documents` fetches, previews, thumbnails, deletes, proves and verifies stored documents; `client.auth` tells who the key is. `client.render_to_file` is defined directly on `PoliPage::Client`.
 
-      - [`client.render`](./methods/render-pdf/) — render PDFs (in memory, streaming, or as a stored document).
-      - [`client.documents`](./methods/documents-get/) - fetch, preview, thumbnail, delete or prove stored documents, and verify a PDF by its hash.
-
-      The standalone helper [`client.render_to_file`](./methods/render-to-file/) is defined directly on `PoliPage::Client`.
+      #{methods.join("\n")}
 
       ## See also
       - [Types](../types/)

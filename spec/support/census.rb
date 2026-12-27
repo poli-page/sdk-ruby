@@ -4,6 +4,8 @@ require "fileutils"
 require "open3"
 require "tmpdir"
 
+require_relative "../../scripts/extract-api/pinned"
+
 # The contract repository's census (`census/census.py`), which compares the SDK
 # that surface.map describes with the contract, both ways: methods, params and
 # error codes. It is downloaded from the commit api-contract.pin names and given
@@ -14,10 +16,6 @@ module PoliPageCensus
 
   # What the census of a Ruby SDK reads of `census/`.
   FILES = %w[census.py requirements.txt queries/ruby.scm].freeze
-
-  # Outlasts a short outage of the download host: a try every 5 s for a minute
-  # or more. curl's default backoff gives three retries only 7 s.
-  RETRY = %w[--retry 12 --retry-delay 5 --retry-max-time 90].freeze
 
   module_function
 
@@ -56,11 +54,7 @@ module PoliPageCensus
   end
 
   def download(census)
-    sha = File.read(File.join(ROOT, "api-contract.pin"))[/\A\h{40}/]
-    FILES.each do |file|
-      system("curl", "-fsSL", *RETRY, "--create-dirs", "-o", File.join(census, file),
-             "https://raw.githubusercontent.com/poli-page/api-contract/#{sha}/census/#{file}", exception: true)
-    end
+    FILES.each { |file| PinnedContract.download("census/#{file}", File.join(census, file)) }
   end
 
   def venv_python(census)

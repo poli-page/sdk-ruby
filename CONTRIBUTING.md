@@ -59,6 +59,12 @@ the SDK that `surface.map` describes has a method, a parameter or an error
 code the contract does not, or lacks one it has. It needs Python 3.9+, curl
 and the network. The API's error codes go in `lib/poli_page/error_codes.rb`.
 
+The reference pages (`scripts/extract-api/`) take their methods, params and
+error codes from the same contract, through `surface.map`, and their types and
+descriptions from YARD. `spec/contract/docs_spec.rb` builds them and runs the
+contract repository's `check-consumer.py docs`. Without `POLI_CONTRACT`, the
+extractor downloads the pinned contract itself.
+
 Without `POLI_CONTRACT`, `bundle exec rspec` and `bundle exec rake` fail,
 locally, in the `pre-push` hook and in CI. To run specs without it, name the
 files or directory (`bundle exec rspec spec/poli_page`). Every case has to

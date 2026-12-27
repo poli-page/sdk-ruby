@@ -68,6 +68,7 @@ module PoliPage
       # with the render methods' `format`.
       #
       # @param id [String]
+      # @param options [Hash] the thumbnail options below
       # @option options [Integer, nil]        :width   thumbnail width in pixels, 50-2000; API default 400
       # @option options [String, nil]         :format  "jpeg", "webp" or "png"; API default "jpeg"
       # @option options [Integer, nil]        :quality 1-100, only for "jpeg"

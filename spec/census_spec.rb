@@ -6,7 +6,7 @@ RSpec.describe PoliPageCensus do
   # raw.githubusercontent.com answered 503 for longer than curl's default backoff waits.
   it "keeps retrying the census download for at least a minute" do
     commands = []
-    allow(described_class).to receive(:system) { |*command, **| commands << command }
+    allow(PinnedContract).to receive(:system) { |*command, **| commands << command }
 
     Dir.mktmpdir { |dir| described_class.download(dir) }
 
