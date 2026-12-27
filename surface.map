@@ -1,0 +1,12 @@
+{
+	"sdk": "ruby",
+	"files": ["lib/poli_page/render.rb", "lib/poli_page/documents.rb", "lib/poli_page/auth.rb"],
+	"types": {
+		"render": ["Render"],
+		"documents": ["Documents"],
+		"auth": ["Auth"]
+	},
+	"codes": ["lib/poli_page/error_codes.rb"],
+	"params": { "options": "thumbnails" },
+	"localParams": ["idempotencyKey"]
+}

@@ -214,7 +214,7 @@ module PoliPage
     def build_error_result(response)
       status = response.status
       code, message = if response.body_error
-                        ["INTERNAL_ERROR", "HTTP #{status}"]
+                        [ErrorCodes::INTERNAL_ERROR, "HTTP #{status}"]
                       else
                         Internal::HTTP.parse_error_body(response.body.to_s, status)
                       end

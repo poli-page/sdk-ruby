@@ -3,7 +3,8 @@
 require "json"
 
 # Build `reference/errors.mdx` — every error class plus every known API
-# error code, mirroring the structure in `lib/poli_page/errors.rb`.
+# error code, mirroring the structure in `lib/poli_page/errors.rb` and
+# `lib/poli_page/error_codes.rb`.
 module ErrorsPage
   module_function
 
@@ -28,7 +29,7 @@ module ErrorsPage
     { code: "PoliPage::APIError",              when: "Any other 4xx / 5xx the SDK does not map to a more specific class." }
   ].freeze
 
-  # Mirrors the constants in PoliPage::ErrorCodes (lib/poli_page/errors.rb).
+  # Mirrors the constants in PoliPage::ErrorCodes (lib/poli_page/error_codes.rb).
   API_AUTH = [
     { code: "MISSING_API_KEY",        when: "No API key in the request." },
     { code: "INVALID_API_KEY",        when: "The API key is malformed, revoked, or belongs to a deleted environment or a disabled or deleted service account." },

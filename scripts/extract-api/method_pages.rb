@@ -195,7 +195,9 @@ module MethodPages
   end
 
   def parameter_rows(meth)
-    param_tags = meth.tags(:param)
+    # A splat documented with @option tags gets one row per option, in its place.
+    options = meth.tags(:option).group_by(&:name)
+    param_tags = meth.tags(:param).flat_map { |tag| options[tag.name]&.map(&:pair) || [tag] }
     return [] if param_tags.empty?
 
     # YARD's `meth.parameters` exposes the kwarg list as [["name:", default], …].
@@ -211,7 +213,7 @@ module MethodPages
     end
 
     param_tags.map do |tag|
-      name = tag.name.to_s
+      name = tag.name.to_s.delete_prefix(":") # an option's name is `:width`
       types = Array(tag.types).join(", ")
       types = "Object" if types.empty?
       required = defaults.key?(name) && defaults[name].nil?
@@ -237,9 +239,14 @@ module MethodPages
   end
 
   def render_signature(display_name, meth)
+    # A splat documented with @option tags shows its keywords, as parameter_rows does.
+    options = meth.tags(:option).group_by(&:name)
     params = Array(meth.parameters).map do |name, default|
       key = name.to_s
-      if key.end_with?(":")
+      documented = key.start_with?("**") && options[key.delete_prefix("**")]
+      if documented
+        documented.map { |tag| "#{tag.pair.name.delete_prefix(':')}: nil" }
+      elsif key.end_with?(":")
         default.nil? ? key : "#{key.delete_suffix(':')}: #{default}"
       else
         # positional

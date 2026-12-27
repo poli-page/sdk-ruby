@@ -15,9 +15,14 @@
 # the passed ids with the contract's sdk ids, minus the `requires:
 # "cancellation"` cases `policy.cancellationSdks` does not give this SDK.
 #
+# The census (spec/support/census.rb) compares the SDK that surface.map
+# describes with the contract's methods, params and error codes: nothing
+# missing and nothing extra.
+#
 # Locally: `POLI_CONTRACT=/path/to/contract.json bundle exec rspec`. Without it
-# the run fails.
+# the run fails. The census also needs Python 3.9+, curl and the network.
 
+require_relative "../support/census"
 require_relative "../support/contract_harness"
 
 RSpec.describe PoliPage::Client do
@@ -32,6 +37,20 @@ RSpec.describe PoliPage::Client do
       end
     else
       it_behaves_like "the API contract file"
+
+      describe "census" do
+        it "finds no method, param or error code missing from this SDK or extra in it" do
+          expect(PoliPageCensus.problems).to eq([])
+        end
+
+        it "fails on a public method the contract does not have" do
+          problems = PoliPageCensus.problems do |sdk|
+            render = File.join(sdk, "lib/poli_page/render.rb")
+            File.write(render, File.read(render).sub("class Render\n", "class Render\n      def fake_method; end\n"))
+          end
+          expect(problems).to eq(["Render: extra method render.fake_method"])
+        end
+      end
 
       describe "cases", order: :defined do
         it_behaves_like "the API contract cases"

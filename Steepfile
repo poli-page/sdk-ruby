@@ -23,6 +23,7 @@ target :lib do
   check "lib/poli_page/documents.rb"
   check "lib/poli_page/render_to_file.rb"
   check "lib/poli_page/errors.rb"
+  check "lib/poli_page/error_codes.rb"
   check "lib/poli_page/retry_event.rb"
   check "lib/poli_page/models"
   check "lib/poli_page/inputs"
