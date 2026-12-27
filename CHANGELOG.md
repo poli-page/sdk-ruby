@@ -39,6 +39,9 @@ Breaking releases (minor bumps while on 0.x) are summarized in
   any parent directory is created.
 - The SDK passes every SDK case of the API contract v0.29.0 (contract format 4), with no skip list. The
   publish and upload routes are not exposed by this SDK, and the contract has no SDK case for them.
+- The reference pages take their methods, params and error codes from the contract: `render.preview` and
+  `auth.whoami` get a page, the parameters of `render.pdf`, `render.pdf_stream` and `documents.thumbnails` are
+  listed, and each method lists the codes of its errors.
 
 ## [0.19.0] - 2026-12-05
 

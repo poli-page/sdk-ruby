@@ -58,6 +58,7 @@ module PoliPage
       # return the raw bytes (binary-encoded String). The presigned fetch
       # is unauthenticated and NOT subject to the retry policy.
       #
+      # @param (see #document)
       # @return [String] raw PDF bytes
       # @raise  [PoliPage::DownloadError] on second-hop failure
       #
@@ -80,6 +81,7 @@ module PoliPage
       # the caller can `.each`, `.first(n)`, pipe into `Enumerable` chains,
       # etc.
       #
+      # @param (see #document)
       # @yieldparam chunk [String] raw bytes
       # @return           [Enumerator, nil]
       # @raise            [PoliPage::DownloadError]
@@ -119,6 +121,7 @@ module PoliPage
       # preview is watermarked like its renders. Takes the arguments of
       # `#document`; the API ignores `metadata`.
       #
+      # @param (see #document)
       # @return [PoliPage::PreviewResult] `{ html:, page_count: }`
       # @raise  [PoliPage::InvalidOptionsError] `PROJECT_REQUIRED_FOR_DOCUMENT` when `project` is nil or empty
       # @raise  [PoliPage::ValidationError] on 400

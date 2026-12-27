@@ -29,6 +29,7 @@ REF_OUT   = File.join(REPO_ROOT, "docs", "src", "content", "docs", "reference")
 YARDOC    = File.join(HERE, ".cache", ".yardoc")
 EXAMPLES  = File.join(REPO_ROOT, "examples")
 
+require_relative "census"
 require_relative "method_pages"
 require_relative "types_page"
 require_relative "errors_page"
@@ -51,25 +52,24 @@ end
 require "yard"
 YARD::Registry.load!(YARDOC)
 
-# 3. Clean and rebuild the reference output tree.
-FileUtils.rm_rf(REF_OUT)
-FileUtils.mkdir_p(File.join(REF_OUT, "methods"))
-
-# 4. Load the gem version from poli-page.gemspec via lib/poli_page/version.rb.
+# 3. Load the gem version from poli-page.gemspec via lib/poli_page/version.rb.
 require_relative File.join(REPO_ROOT, "lib", "poli_page", "version")
 gem_version = PoliPage::VERSION
 
-# 5. Emit each page.
-File.write(File.join(REF_OUT, "client.mdx"),          ClientPage.build)
-MethodPages.build.each do |slug, mdx|
-  File.write(File.join(REF_OUT, "methods", "#{slug}.mdx"), mdx)
-end
-File.write(File.join(REF_OUT, "types.mdx"),           TypesPage.build)
-File.write(File.join(REF_OUT, "errors.mdx"),          ErrorsPage.build)
-File.write(File.join(REF_OUT, "runtime-support.mdx"), RuntimeSupportPage.build(gem_version))
-File.write(
-  File.join(REF_OUT, "_meta.json"),
-  "#{JSON.pretty_generate(MetaSidecar.build(gem_version))}\n"
-)
+# 4. Build every page from the census and YARD, so a failure keeps the old tree.
+census = DocsCensus.load
+pages = {
+  "client.mdx" => ClientPage.build(census),
+  "types.mdx" => TypesPage.build,
+  "errors.mdx" => ErrorsPage.build(census),
+  "runtime-support.mdx" => RuntimeSupportPage.build(gem_version),
+  "_meta.json" => "#{JSON.pretty_generate(MetaSidecar.build(gem_version, census))}\n"
+}
+MethodPages.build(census).each { |slug, mdx| pages["methods/#{slug}.mdx"] = mdx }
+
+# 5. Clean and rewrite the reference output tree.
+FileUtils.rm_rf(REF_OUT)
+FileUtils.mkdir_p(File.join(REF_OUT, "methods"))
+pages.each { |name, content| File.write(File.join(REF_OUT, name), content) }
 
 puts "extractor: wrote #{REF_OUT}"

@@ -10,129 +10,25 @@ module MethodPages
   REPO_ROOT = File.expand_path("../..", HERE)
   EXAMPLES  = File.join(REPO_ROOT, "examples")
 
-  # Each entry maps to a YARD path + a slug + an example file. The example
-  # file MUST exist; the extractor fails if it doesn't (spec §4b).
-  METHODS = [
-    {
-      slug: "render-pdf",
-      display: "client.render.pdf",
-      yard_path: "PoliPage::Resources::Render#pdf",
-      example: "render-pdf.rb",
-      error_classes: %w[
-        ValidationError NotFoundError RateLimitError TimeoutError
-        ConnectionError DownloadError InvalidResponseError InternalError APIError
-      ]
-    },
-    {
-      slug: "render-pdf-stream",
-      display: "client.render.pdf_stream",
-      yard_path: "PoliPage::Resources::Render#pdf_stream",
-      example: "render-pdf-stream.rb",
-      error_classes: %w[
-        ValidationError NotFoundError RateLimitError TimeoutError
-        ConnectionError DownloadError InvalidResponseError InternalError APIError
-      ]
-    },
-    {
-      slug: "render-document",
-      display: "client.render.document",
-      yard_path: "PoliPage::Resources::Render#document",
-      example: "render-document.rb",
-      error_classes: %w[
-        ValidationError NotFoundError RateLimitError InvalidResponseError InternalError APIError
-      ]
-    },
-    {
-      slug: "documents-get",
-      display: "client.documents.get",
-      yard_path: "PoliPage::Resources::Documents#get",
-      example: "documents-get.rb",
-      error_classes: %w[NotFoundError GoneError AuthenticationError InvalidResponseError InternalError APIError]
-    },
-    {
-      slug: "documents-preview",
-      display: "client.documents.preview",
-      yard_path: "PoliPage::Resources::Documents#preview",
-      example: "documents-preview.rb",
-      error_classes: %w[NotFoundError GoneError AuthenticationError InternalError APIError]
-    },
-    {
-      slug: "documents-thumbnails",
-      display: "client.documents.thumbnails",
-      yard_path: "PoliPage::Resources::Documents#thumbnails",
-      example: "documents-thumbnails.rb",
-      error_classes: %w[
-        NotFoundError GoneError ValidationError PermissionDeniedError AuthenticationError
-        InvalidResponseError InternalError APIError
-      ]
-    },
-    {
-      slug: "documents-delete",
-      display: "client.documents.delete",
-      yard_path: "PoliPage::Resources::Documents#delete",
-      example: "documents-delete.rb",
-      error_classes: %w[NotFoundError PermissionDeniedError AuthenticationError InternalError APIError]
-    },
-    {
-      slug: "documents-proof",
-      display: "client.documents.proof",
-      yard_path: "PoliPage::Resources::Documents#proof",
-      example: "documents-proof.rb",
-      error_classes: %w[
-        NotFoundError PermissionDeniedError ValidationError AuthenticationError
-        InvalidResponseError InternalError APIError
-      ]
-    },
-    {
-      slug: "documents-verify",
-      display: "client.documents.verify",
-      yard_path: "PoliPage::Resources::Documents#verify",
-      example: "documents-verify.rb",
-      error_classes: %w[ValidationError AuthenticationError InvalidResponseError InternalError APIError]
-    },
-    {
-      slug: "documents-verify-bytes",
-      display: "client.documents.verify_bytes",
-      yard_path: "PoliPage::Resources::Documents#verify_bytes",
-      example: "documents-verify.rb",
-      error_classes: %w[AuthenticationError InvalidResponseError InternalError APIError]
-    },
-    {
-      slug: "documents-verify-file",
-      display: "client.documents.verify_file",
-      yard_path: "PoliPage::Resources::Documents#verify_file",
-      example: "documents-verify.rb",
-      error_classes: %w[FileReadError AuthenticationError InvalidResponseError InternalError APIError]
-    },
-    {
-      slug: "render-to-file",
-      display: "client.render_to_file",
-      yard_path: "PoliPage::Client#render_to_file",
-      example: "render-to-file.rb",
-      error_classes: %w[
-        InvalidOptionsError FileWriteError ValidationError NotFoundError RateLimitError
-        TimeoutError ConnectionError DownloadError InvalidResponseError InternalError APIError
-      ]
-    }
-  ].freeze
-
-  def build
-    METHODS.map do |m|
-      example_path = File.join(EXAMPLES, m[:example])
+  def build(census)
+    census.entries.map do |entry|
+      example_path = File.join(EXAMPLES, entry.example)
       unless File.exist?(example_path)
-        raise "extractor: missing example file #{example_path} for #{m[:display]}"
+        raise "extractor: missing example file #{example_path} for #{entry.display}"
       end
 
-      meth = YARD::Registry.at(m[:yard_path])
-      raise "extractor: YARD path not found: #{m[:yard_path]}" if meth.nil?
+      meth = YARD::Registry.at(entry.yard_path)
+      raise "extractor: YARD path not found: #{entry.yard_path}" if meth.nil?
 
-      [m[:slug], render_page(m, meth, File.read(example_path))]
+      entry.check_params(meth.tags(:param).map(&:name))
+      errors = census.error_rows(entry.name)
+      [entry.slug, render_page(entry.display, meth, File.read(example_path), errors)]
     end
   end
 
-  def render_page(target, meth, example)
+  def render_page(display, meth, example, errors)
     description = format_yard_references(first_sentence(meth.docstring.to_s), as_code: false)
-    description = "#{target[:display]} method." if description.empty?
+    description = "#{display} method." if description.empty?
 
     parameters = parameter_rows(meth)
     return_lines = return_lines_for(meth)
@@ -151,27 +47,19 @@ module MethodPages
         "\n## Returns\n\n#{return_lines.join("\n\n")}\n"
       end
 
-    errors_block =
-      if target[:error_classes].empty?
-        ""
-      else
-        rows = target[:error_classes].map do |klass|
-          { code: "PoliPage::#{klass}", when: "See [errors](../../../production/errors/) for the full description." }
-        end
-        "\n## Errors\n\n<ErrorTable errors={#{JSON.generate(rows)}} />\n"
-      end
+    errors_block = "\n## Errors\n\n<ErrorTable errors={#{JSON.generate(errors)}} />\n"
 
     desc_line = escape_frontmatter(description)
-    signature = render_signature(target[:display], meth)
+    signature = render_signature(display, meth)
     lede      = first_paragraph(meth.docstring.to_s)
     lede      = description if lede.empty?
 
     <<~MDX
       ---
-      title: #{quote_yaml(target[:display])}
+      title: #{quote_yaml(display)}
       description: #{quote_yaml(desc_line)}
       sidebar:
-        label: #{quote_yaml(target[:display])}
+        label: #{quote_yaml(display)}
       ---
 
       import MethodSignature from '@preset/components/MethodSignature.astro';
@@ -273,7 +161,8 @@ module MethodPages
     flat = doc.to_s.gsub(/\s+/, " ").strip
     return "" if flat.empty?
 
-    dot = flat.index(/(?<=\.)\s/)
+    # The dot of "e.g." or "i.e." ends no sentence.
+    dot = flat.index(/(?<=\.)(?<!e\.g\.|i\.e\.)\s/)
     sentence = dot ? flat[0..dot] : flat
     sentence.strip
   end

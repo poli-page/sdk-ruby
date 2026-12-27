@@ -29,11 +29,13 @@ module ErrorsPage
     { code: "PoliPage::APIError",              when: "Any other 4xx / 5xx the SDK does not map to a more specific class." }
   ].freeze
 
-  # Mirrors the constants in PoliPage::ErrorCodes (lib/poli_page/error_codes.rb).
+  # One description per API code of the census, which the build checks.
   API_AUTH = [
     { code: "MISSING_API_KEY",        when: "No API key in the request." },
     { code: "INVALID_API_KEY",        when: "The API key is malformed, revoked, or belongs to a deleted environment or a disabled or deleted service account." },
-    { code: "API_KEY_EXPIRED",        when: "The API key's expiry has passed." }
+    { code: "API_KEY_EXPIRED",        when: "The API key's expiry has passed." },
+    { code: "ACCOUNT_DELETION_SCHEDULED", when: "A personal key whose owner's account deletion is scheduled (401)." },
+    { code: "ORGANIZATION_DELETION_SCHEDULED", when: "The organization is scheduled for deletion (401)." }
   ].freeze
 
   API_BILLING = [
@@ -51,6 +53,7 @@ module ErrorsPage
 
   API_NOT_FOUND = [
     { code: "NOT_FOUND",                  when: "Generic not found, e.g. a removed route." },
+    { code: "ENVIRONMENT_NOT_FOUND",      when: "The environment of the request does not exist." },
     { code: "PROJECT_NOT_FOUND",          when: "No project with this slug in the organization." },
     { code: "PROJECT_NOT_IN_ENVIRONMENT", when: "The project was never published in the key's environment, or was removed from it." },
     { code: "TEMPLATE_NOT_FOUND",         when: "The template is absent from the environment's published copy." },
@@ -80,13 +83,31 @@ module ErrorsPage
 
   API_SERVER = [
     { code: "INTERNAL_ERROR",        when: "Unexpected server error. Retryable." },
+    { code: "STORAGE_ERROR",         when: "The API could not look up the organization's storage (500). Retryable." },
+    { code: "TEMPLATE_HTML_MISSING", when: "A render or a preview found the template but not its stored HTML (500). Retryable." },
     { code: "STORAGE_ACCESS_DENIED", when: "The organization's bring-your-own bucket refuses access (502). Not retryable: it lasts until the bucket role is restored." },
     { code: "PUBLISH_IN_PROGRESS",   when: "The project is being published into this environment (503, with Retry-After). Retryable." },
     { code: "PROOF_SIGNING_UNAVAILABLE", when: "documents.proof could not sign the proof (503). Retryable." },
     { code: "RENDER_TIMEOUT",        when: "The engine's time budget expired (504). Retryable." }
   ].freeze
 
-  def build
+  API_CODES = [API_AUTH, API_BILLING, API_NOT_FOUND, API_VALIDATION, API_RATE, API_SERVER]
+              .flatten.map { |row| row[:code] }.freeze
+
+  # Fails on a code of the census with no description, and on a description of
+  # an API code the census does not have.
+  def check_codes(census)
+    sdk_text = SDK_INTERNAL.map { |row| row[:when] }.join(" ")
+    missing = census.api_codes - API_CODES
+    missing += census.sdk_codes.reject { |code| sdk_text.match?(/\b#{code}\b/) }
+    raise "extractor: errors page: no description of #{missing.join(', ')}" unless missing.empty?
+
+    stale = API_CODES - census.api_codes
+    raise "extractor: errors page: #{stale.join(', ')} is not in the census" unless stale.empty?
+  end
+
+  def build(census)
+    check_codes(census)
     <<~MDX
       ---
       title: Errors
