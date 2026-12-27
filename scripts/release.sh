@@ -12,8 +12,8 @@
 #
 # Pre-flight:
 #   - working tree clean
-#   - on `main`
-#   - HEAD is exactly `origin/main` (nothing unpushed, nothing behind)
+#   - on `main` or a `release/X.Y` branch
+#   - HEAD is exactly its origin branch (nothing unpushed, nothing behind)
 #   - CHANGELOG.md has a `## [X.Y.Z]` section for the version
 #   - target tag does not yet exist locally or on `origin`
 #   - the API contract pinned in api-contract.pin has the version's
@@ -78,16 +78,16 @@ echo
 # ─ pre-flight ────────────────────────────────────────────────────────────
 say "Pre-flight"
 branch="$(git rev-parse --abbrev-ref HEAD)"
-[[ "$branch" == "main" ]] || fail "must release from main (currently on '$branch')"
-ok "on main"
+[[ "$branch" == "main" || "$branch" == release/* ]] || fail "must release from main or a release/X.Y branch (currently on '$branch')"
+ok "on $branch"
 
 [[ -z "$(git status --porcelain)" ]] || fail "working tree not clean — commit or stash first"
 ok "working tree clean"
 
-git fetch --quiet origin main || fail "could not fetch origin/main"
-[[ "$(git rev-parse HEAD)" == "$(git rev-parse origin/main)" ]] \
-  || fail "HEAD is not origin/main — push or pull first (the tag would publish this commit)"
-ok "HEAD is origin/main"
+git fetch --quiet origin "$branch" || fail "could not fetch origin/$branch"
+[[ "$(git rev-parse HEAD)" == "$(git rev-parse "origin/$branch")" ]] \
+  || fail "HEAD is not origin/$branch — push or pull first (the tag would publish this commit)"
+ok "HEAD is origin/$branch"
 
 grep -q "^## \[${VERSION}\]" CHANGELOG.md \
   || fail "CHANGELOG.md has no '## [${VERSION}]' section — move [Unreleased] first"
