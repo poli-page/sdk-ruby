@@ -29,6 +29,10 @@ Breaking releases (minor bumps while on 0.x) are summarized in
 
 ### Changed
 
+- **BREAKING**: `documents.thumbnails` declares its keywords (`width:`, `format:`, `quality:`, `pages:`). Another
+  keyword raises `ArgumentError`; it was forwarded to the API.
+- `render_to_file` declares the render keywords. A missing or unknown one still raises `ArgumentError`, now before
+  any parent directory is created.
 - The SDK passes every SDK case of the API contract v0.29.0 (contract format 4), with no skip list. The
   publish and upload routes are not exposed by this SDK, and the contract has no SDK case for them.
 

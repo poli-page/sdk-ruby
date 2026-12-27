@@ -175,6 +175,31 @@ RSpec.describe PoliPage::Client, "#render_to_file" do
     end
   end
 
+  it "sends every render field and the idempotency key with the render" do
+    Dir.mktmpdir do |dir|
+      client.render_to_file(File.join(dir, "out.pdf"),
+                            project: "billing", template: "invoice", data: { id: 1 }, format: "A4",
+                            orientation: "landscape", locale: "fr-FR", metadata: { ref: "r" }, idempotency_key: "abc")
+    end
+    body = { "project" => "billing", "template" => "invoice", "data" => { "id" => 1 }, "format" => "A4",
+             "orientation" => "landscape", "locale" => "fr-FR", "metadata" => { "ref" => "r" } }
+    expect(a_request(:post, "https://api.poli.page/v1/render")
+      .with(body: body, headers: { "Idempotency-Key" => "abc" })).to have_been_made
+  end
+
+  {
+    "an unknown keyword" => { project: "billing", template: "invoice", data: {}, version: "1.0.0" },
+    "a missing keyword" => { project: "billing", template: "invoice" }
+  }.each do |what, input|
+    it "raises ArgumentError for #{what}, before any request or directory" do
+      Dir.mktmpdir do |dir|
+        expect { client.render_to_file(File.join(dir, "new", "out.pdf"), **input) }.to raise_error(ArgumentError)
+        expect(Dir.children(dir)).to be_empty
+      end
+      expect(a_request(:post, "https://api.poli.page/v1/render")).not_to have_been_made
+    end
+  end
+
   it "propagates render errors from the underlying render.pdf_stream call" do
     WebMock.reset!
     stub_request(:post, "https://api.poli.page/v1/render")

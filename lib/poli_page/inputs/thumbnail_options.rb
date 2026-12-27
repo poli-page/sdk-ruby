@@ -2,7 +2,7 @@
 
 module PoliPage
   # Convenience value-object form of the `client.documents.thumbnails`
-  # options hash. Methods accept bare kwargs directly; this wrapper is for
+  # options. Methods accept bare kwargs directly; this wrapper is for
   # callers who want `Data.define`'s equality + frozen-by-default semantics.
   #
   # Every option is optional; a nil option is not sent and the API default
