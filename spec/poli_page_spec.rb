@@ -17,7 +17,7 @@ RSpec.describe PoliPage do
   end
 
   it "names the keywords behind the splat of thumbnails" do
-    forwarded_to = PoliPage::Resources::Documents.instance_method(:thumbnail_options)
+    forwarded_to = PoliPage::ThumbnailOptions.method(:new)
 
     expect(forwarded_to.parameters).to eq([%i[key width], %i[key format], %i[key quality], %i[key pages]])
   end

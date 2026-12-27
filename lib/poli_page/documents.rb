@@ -3,6 +3,7 @@
 require "digest"
 require "uri"
 
+require_relative "inputs/thumbnail_options"
 require_relative "internal/preview_response"
 require_relative "models/document_descriptor"
 require_relative "models/document_preview_result"
@@ -79,7 +80,7 @@ module PoliPage
       #   thumbs = client.documents.thumbnails("doc_abc123", width: 320, format: "png", pages: [1])
       #   File.binwrite("page1.png", Base64.decode64(thumbs.first.data))
       def thumbnails(id, **options) # rubocop:disable Style/ArgumentsForwarding -- the census maps the name `options`
-        set = thumbnail_options(**options) # rubocop:disable Style/ArgumentsForwarding
+        set = PoliPage::ThumbnailOptions.new(**options).to_h # rubocop:disable Style/ArgumentsForwarding
         body = set.empty? ? {} : { thumbnails: set }
         parsed = @client.execute_post("#{path_for(id)}/thumbnails", body: body)
         # Fields this SDK does not know are ignored (sdk-specification.md §10).
@@ -170,11 +171,6 @@ module PoliPage
       end
 
       private
-
-      # The options of `#thumbnails` that are set.
-      def thumbnail_options(width: nil, format: nil, quality: nil, pages: nil)
-        { width: width, format: format, quality: quality, pages: pages }.compact
-      end
 
       # Bytes read at a time when hashing a file.
       HASH_CHUNK_BYTES = 65_536
