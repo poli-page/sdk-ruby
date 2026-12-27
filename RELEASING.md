@@ -14,12 +14,13 @@ major.minor differs from the contract version pinned in
 `api-contract.pin`.
 
 `lib/poli_page/version.rb` on main carries the version of the next release,
-so that a commit of main installs with it. A change that moves
-`api-contract.pin` to a new minor moves the version too, and `Gemfile.lock`
-with it (`bundle install`).
+so that a commit of main installs with it. The first change after a release
+moves it to the next patch, and a change that moves `api-contract.pin` to a
+new minor moves it to that minor. `Gemfile.lock` follows (`bundle install`).
 
 A release that removes a public symbol of the last one (a class, a method, a
 constant) takes a major bump, or a minor one while on 0.x.
+`PoliPage::Internal` and what is marked `@api private` are not public.
 `scripts/check-contract-version.sh` refuses it otherwise.
 
 ## Steps

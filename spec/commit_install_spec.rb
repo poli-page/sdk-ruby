@@ -29,7 +29,8 @@ module CommitInstall
   end
 
   def ruby(dir, *arguments)
-    env = { "BUNDLE_GEMFILE" => File.join(dir, "Gemfile"), "BUNDLE_PATH" => File.join(dir, "gems") }
+    env = GitFixture::NO_REPOSITORY.merge("BUNDLE_GEMFILE" => File.join(dir, "Gemfile"),
+                                          "BUNDLE_PATH" => File.join(dir, "gems"))
     output, status = Bundler.with_unbundled_env { Open3.capture2e(env, Gem.ruby, *arguments, chdir: dir) }
     raise "ruby #{arguments.join(" ")} failed: #{output}" unless status.success?
 

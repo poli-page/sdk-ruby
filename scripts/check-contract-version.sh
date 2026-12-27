@@ -35,8 +35,8 @@ breaking_part() {
 }
 
 # Prints the public symbols of the release tagged $1 that lib/ no longer has:
-# constants, and methods as `Const#name` or `Const.name`. PoliPage::Internal is
-# not public. RUBYOPT is unset so that a bundle does not load this checkout too.
+# constants, and methods as `Const#name` or `Const.name`. PoliPage::Internal, the
+# methods its mixins give, and the `@api private` ones are not public. RUBYOPT is unset so that a bundle does not load this checkout too.
 removed_symbols() {
   env -u RUBYOPT -u RUBYLIB ruby - "$SDK_REMOTE" "$1" "$REPO_ROOT/lib" <<'RUBY'
 require "open3"
@@ -47,10 +47,13 @@ require "tmpdir"
 LIST = <<~'LIST_SYMBOLS'
   require File.expand_path("poli_page", ARGV.fetch(0))
 
-  # The public methods of `type`, those every `base` has left out.
+  # Public to Ruby but `@api private` in lib/, which reflection cannot see.
+  PRIVATE_API = %i[execute_delete execute_get execute_get_raw execute_post execute_post_raw from_wire].freeze
+
+  # The public methods of `type`, those of every `base` and of Internal left out.
   def methods_of(type, base)
-    (type.ancestors - base.ancestors).flat_map { |each| each.public_instance_methods(false) } &
-      type.public_instance_methods
+    own = (type.ancestors - base.ancestors).reject { |each| each.name.to_s.start_with?("PoliPage::Internal::") }
+    (own.flat_map { |each| each.public_instance_methods(false) } & type.public_instance_methods) - PRIVATE_API
   end
 
   def symbols(value, path)

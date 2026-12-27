@@ -47,7 +47,8 @@ module ReleaseFixture
   end
 
   def run(checkout, version, env)
-    Open3.capture2e(env, "bash", File.join(checkout, "scripts", File.basename(SCRIPT)), version)
+    script = File.join(checkout, "scripts", File.basename(SCRIPT))
+    Open3.capture2e(GitFixture::NO_REPOSITORY.merge(env), "bash", script, version)
   end
 end
 
@@ -60,9 +61,15 @@ RSpec.describe PoliPage, skip: Gem.win_platform? && "a bash script" do
         LIMIT = 1
         module Internal
           HIDDEN = 1
+          module Fetch
+            def fetch_bytes = nil
+          end
         end
         class Widget
+          include Internal::Fetch
           def spin = nil
+          def execute_get = nil
+          def self.from_wire = nil
         end
         Event = Data.define(:method)
         def self.build = nil
@@ -89,6 +96,9 @@ RSpec.describe PoliPage, skip: Gem.win_platform? && "a bash script" do
   {
     "a patch release that only adds" => ["0.19.0", "0.19.1", "LIMIT = 1", "LIMIT = 1\n  MORE = 2"],
     "a patch release that removes an internal symbol" => ["0.19.0", "0.19.1", "HIDDEN = 1", ""],
+    "a patch release that removes an internal mixin's method" => ["0.19.0", "0.19.1", "def fetch_bytes = nil", ""],
+    "a patch release that removes an `@api private` method" => ["0.19.0", "0.19.1", "def execute_get = nil", ""],
+    "a patch release that removes a private-API class method" => ["0.19.0", "0.19.1", "def self.from_wire = nil", ""],
     "a 0.x minor release that removes" => ["0.19.0", "0.29.0", "LIMIT = 1", ""],
     "a major release that removes" => ["1.2.0", "2.0.0", "LIMIT = 1", ""]
   }.each do |what, (last, version, from, to)|

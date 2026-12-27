@@ -6,6 +6,11 @@ require "open3"
 module GitFixture
   CONFIG = %w[-c user.name=spec -c user.email=spec@example.com -c commit.gpgsign=false -c tag.gpgsign=false].freeze
 
+  # A git hook exports GIT_DIR and the like, which win over chdir. A spec that runs
+  # git, itself or through a child, unsets them, so that the pre-push hook's run
+  # never writes to the repository being pushed.
+  NO_REPOSITORY = Open3.capture2("git", "rev-parse", "--local-env-vars").first.split.to_h { |name| [name, nil] }.freeze
+
   module_function
 
   # Commits everything in `dir`, a repository or not yet one, gives the commit
@@ -19,7 +24,7 @@ module GitFixture
   end
 
   def git(dir, *arguments)
-    output, status = Open3.capture2e("git", *CONFIG, *arguments, chdir: dir)
+    output, status = Open3.capture2e(NO_REPOSITORY, "git", *CONFIG, *arguments, chdir: dir)
     raise "git #{arguments.join(" ")} failed: #{output}" unless status.success?
 
     output
