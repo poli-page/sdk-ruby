@@ -61,11 +61,16 @@ module PoliPage
       # carries base64-encoded image bytes in `data` (decode with
       # `Base64.decode64(thumb.data)`).
       #
-      # @param id      [String]
-      # @param width   [Integer, nil]        thumbnail width in pixels, 50-2000; API default 400
-      # @param format  [String, nil]         "jpeg", "webp" or "png"; API default "jpeg"
-      # @param quality [Integer, nil]        1-100, only for "jpeg"
-      # @param pages   [Array<Integer>, nil] 1-based page numbers; all pages when nil
+      # The options are the only keywords: another one raises `ArgumentError`
+      # before any request. The census (surface.map) reads the splat as the
+      # API's one `thumbnails` param; a `format:` in this signature would clash
+      # with the render methods' `format`.
+      #
+      # @param id [String]
+      # @option options [Integer, nil]        :width   thumbnail width in pixels, 50-2000; API default 400
+      # @option options [String, nil]         :format  "jpeg", "webp" or "png"; API default "jpeg"
+      # @option options [Integer, nil]        :quality 1-100, only for "jpeg"
+      # @option options [Array<Integer>, nil] :pages   1-based page numbers; all pages when nil
       # @return [Array<PoliPage::Thumbnail>]
       # @raise  [PoliPage::ValidationError]       on 400 (option out of bounds)
       # @raise  [PoliPage::PermissionDeniedError] on 403 `THUMBNAILS_NOT_AVAILABLE` (Free tier)
@@ -73,8 +78,8 @@ module PoliPage
       # @example
       #   thumbs = client.documents.thumbnails("doc_abc123", width: 320, format: "png", pages: [1])
       #   File.binwrite("page1.png", Base64.decode64(thumbs.first.data))
-      def thumbnails(id, width: nil, format: nil, quality: nil, pages: nil)
-        set = { width: width, format: format, quality: quality, pages: pages }.compact
+      def thumbnails(id, **options)
+        set = thumbnail_options(**options)
         body = set.empty? ? {} : { thumbnails: set }
         parsed = @client.execute_post("#{path_for(id)}/thumbnails", body: body)
         # Fields this SDK does not know are ignored (sdk-specification.md §10).
@@ -165,6 +170,11 @@ module PoliPage
       end
 
       private
+
+      # The options of `#thumbnails` that are set.
+      def thumbnail_options(width: nil, format: nil, quality: nil, pages: nil)
+        { width: width, format: format, quality: quality, pages: pages }.compact
+      end
 
       # Bytes read at a time when hashing a file.
       HASH_CHUNK_BYTES = 65_536

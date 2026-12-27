@@ -1,5 +1,7 @@
 # frozen_string_literal: true
 
+require_relative "../error_codes"
+
 module PoliPage
   module Internal
     # @api private
@@ -25,12 +27,16 @@ module PoliPage
       # API codes the SDK never retries, whatever the status or `Retry-After`
       # (sdk-specification.md §9.1): they last until the monthly reset or until
       # the bucket access is restored.
-      NON_RETRYABLE_CODES = %w[QUOTA_EXCEEDED OVERAGE_CAP_EXCEEDED STORAGE_ACCESS_DENIED].freeze
+      NON_RETRYABLE_CODES = [
+        ErrorCodes::QUOTA_EXCEEDED, ErrorCodes::OVERAGE_CAP_EXCEEDED, ErrorCodes::STORAGE_ACCESS_DENIED
+      ].freeze
 
       # SDK codes never retried and never `retryable?`: the presigned-URL
       # download, a 2xx whose body is not JSON (whatever answered it will
       # answer the same again) and a file that cannot be written or read.
-      NEVER_RETRIED_SDK_CODES = %w[DOWNLOAD_FAILED invalid_response io_error].freeze
+      NEVER_RETRIED_SDK_CODES = [
+        ErrorCodes::DOWNLOAD_FAILED, ErrorCodes::INVALID_RESPONSE, ErrorCodes::IO_ERROR
+      ].freeze
 
       # SDK error messages: exact texts of sdk-specification.md §8.3, the same
       # in every SDK (the API contract's `policy.sdkErrors` compares them).
