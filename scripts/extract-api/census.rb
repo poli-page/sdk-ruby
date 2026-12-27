@@ -13,19 +13,20 @@ class DocsCensus
   # How a helper, which has no route of its own, differs from the method it
   # calls. The contract's `localHelpers` does not list `renderToFile`.
   # `drops`: the verify helpers compute the hash, so the API has none to refuse.
+  # `adds`: the helper takes the params of the method it calls, plus these.
   HELPERS = {
     "documents.verifyBytes" => { calls: "documents.verify", example: "documents-verify",
                                  drops: %w[VALIDATION_ERROR] },
     "documents.verifyFile" => { calls: "documents.verify", example: "documents-verify",
                                 drops: %w[VALIDATION_ERROR], io_error: "PoliPage::FileReadError" },
-    "renderToFile" => { calls: "render.pdfStream", io_error: "PoliPage::FileWriteError" }
+    "renderToFile" => { calls: "render.pdfStream", adds: %w[path], io_error: "PoliPage::FileWriteError" }
   }.freeze
 
   # The methods that fetch the PDF from storage after the render.
   DOWNLOADS = %w[render.pdf render.pdfStream].freeze
 
-  # `params` are the names the contract gives the method, nil for a helper, and
-  # `local` the ones it leaves to each SDK.
+  # `params` are the names the contract gives the method, nil for a helper whose
+  # arguments are not the API's, and `local` the ones it leaves to each SDK.
   Entry = Data.define(:name, :slug, :display, :yard_path, :example, :params, :local) do
     # Fails when the documented params are not those of the contract.
     def check_params(documented)
@@ -95,7 +96,7 @@ class DocsCensus
     parts = name.split(".").map { |part| underscore(part) }
     slug = parts.join("-").tr("_", "-")
     Entry.new(name: name, slug: slug, display: "client.#{parts.join('.')}", yard_path: yard_path(name),
-              example: "#{helper&.dig(:example) || slug}.rb", params: helper ? nil : contract_params(name),
+              example: "#{helper&.dig(:example) || slug}.rb", params: entry_params(name, helper),
               local: @contract.fetch("localParams").map { |param| underscore(param) })
   end
 
@@ -103,6 +104,12 @@ class DocsCensus
     return if @methods.key?(name)
 
     HELPERS.fetch(name) { raise "extractor: unknown helper #{name}: describe it in DocsCensus::HELPERS" }
+  end
+
+  def entry_params(name, helper)
+    return contract_params(name) unless helper
+
+    contract_params(helper[:calls]) + helper[:adds] if helper[:adds]
   end
 
   def yard_path(name)

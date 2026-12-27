@@ -161,7 +161,8 @@ module MethodPages
     flat = doc.to_s.gsub(/\s+/, " ").strip
     return "" if flat.empty?
 
-    dot = flat.index(/(?<=\.)\s/)
+    # The dot of "e.g." or "i.e." ends no sentence.
+    dot = flat.index(/(?<=\.)(?<!e\.g\.|i\.e\.)\s/)
     sentence = dot ? flat[0..dot] : flat
     sentence.strip
   end

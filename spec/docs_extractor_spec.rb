@@ -91,17 +91,22 @@ RSpec.describe DocsCensus do
     expect { described_class.new(contract).entries }.to raise_error(/unknown helper documents.verifyUrl/)
   end
 
-  {
-    %w[id] => /no @param for options/,
-    %w[id options width] => /@param width is not in the contract/
-  }.each do |documented, message|
-    it "refuses the params #{documented.join(", ")} of documents.thumbnails" do
-      expect { entry("documents.thumbnails").check_params(documented) }.to raise_error(message)
+  [
+    ["documents.thumbnails", %w[id], /no @param for options/],
+    ["documents.thumbnails", %w[id options width], /@param width is not in the contract/],
+    ["renderToFile", %w[path], /no @param for project/]
+  ].each do |name, documented, message|
+    it "refuses the params #{documented.join(", ")} of #{name}" do
+      expect { entry(name).check_params(documented) }.to raise_error(message)
     end
   end
 
   it "accepts the params of the contract, under surface.map's names, and the local ones" do
     expect { entry("documents.thumbnails").check_params(%w[id options idempotency_key]) }.not_to raise_error
+  end
+
+  it "takes renderToFile's params from the method it calls, plus its path" do
+    expect { entry("renderToFile").check_params(%w[path project idempotency_key]) }.not_to raise_error
   end
 
   it "lists the API's codes and those the SDK raises, without `aborted`" do
@@ -137,6 +142,16 @@ RSpec.describe ErrorsPage do
 end
 
 RSpec.describe MethodPages do
+  {
+    "Render a PDF. Stream it." => "Render a PDF.",
+    "The preview, e.g. for a live preview. Nothing is stored." => "The preview, e.g. for a live preview.",
+    "The id, i.e. `doc_1`, of it. Then more." => "The id, i.e. `doc_1`, of it."
+  }.each do |doc, sentence|
+    it "takes #{sentence.inspect} as a first sentence" do
+      expect(described_class.first_sentence(doc)).to eq(sentence)
+    end
+  end
+
   it "shows the keywords of a documented splat in the signature" do
     YARD::Registry.clear
     YARD.parse(File.expand_path("../lib/poli_page/documents.rb", __dir__))
