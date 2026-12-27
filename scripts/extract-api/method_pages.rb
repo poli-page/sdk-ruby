@@ -239,9 +239,14 @@ module MethodPages
   end
 
   def render_signature(display_name, meth)
+    # A splat documented with @option tags shows its keywords, as parameter_rows does.
+    options = meth.tags(:option).group_by(&:name)
     params = Array(meth.parameters).map do |name, default|
       key = name.to_s
-      if key.end_with?(":")
+      documented = key.start_with?("**") && options[key.delete_prefix("**")]
+      if documented
+        documented.map { |tag| "#{tag.pair.name.delete_prefix(':')}: nil" }
+      elsif key.end_with?(":")
         default.nil? ? key : "#{key.delete_suffix(':')}: #{default}"
       else
         # positional

@@ -1,10 +1,10 @@
 # frozen_string_literal: true
 
 module PoliPage
-  # Every code an SDK error can carry: the API's, with the HTTP status the API
-  # answers it with, then the SDK's own. The list is not a closed set:
-  # `Error#code` is whatever string the API returns, and new codes appear
-  # without an SDK release.
+  # The API's known codes, with the HTTP status the API answers each with, then
+  # the SDK's own. The list is not a closed set: `Error#code` is whatever string
+  # the API returns (`unknown_error` when its body has none), and new codes
+  # appear without an SDK release.
   #
   # The census (surface.map) reads this file and compares its string constants
   # with the API contract: every one of them is an error code.

@@ -23,6 +23,8 @@ if RUBY_VERSION >= "3.3"
 
   SimpleCov.start do
     add_filter "/spec/"
+    # The docs extractor is not the library either.
+    add_filter "/scripts/"
     # The doc examples are not the library, and each `load` of one resets its counts.
     add_filter "/examples/"
     enable_coverage :branch
