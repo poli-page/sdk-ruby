@@ -131,7 +131,7 @@ module MethodPages
   end
 
   def render_page(target, meth, example)
-    description = first_sentence(meth.docstring.to_s)
+    description = format_yard_references(first_sentence(meth.docstring.to_s), as_code: false)
     description = "#{target[:display]} method." if description.empty?
 
     parameters = parameter_rows(meth)
@@ -180,7 +180,7 @@ module MethodPages
 
       <MethodSignature lang="ruby" code={`#{signature}`} />
 
-      #{lede}
+      #{format_yard_references(lede)}
       #{parameters_block}#{returns_block}#{errors_block}
       ## Example
 
@@ -231,7 +231,7 @@ module MethodPages
   def return_lines_for(meth)
     meth.tags(:return).map do |tag|
       types = Array(tag.types).map { |t| "`#{t}`" }.join(", ")
-      desc = tag.text.to_s.strip
+      desc = format_yard_references(tag.text.to_s.strip)
       desc.empty? ? types : "#{types} — #{desc}"
     end
   end
@@ -247,6 +247,19 @@ module MethodPages
       end
     end
     "#{display_name}(#{params.join(', ')})"
+  end
+
+  # MDX treats an unescaped brace as JavaScript. Keep Markdown code spans
+  # unchanged, and render YARD references as code (or plain text in metadata).
+  def format_yard_references(text, as_code: true)
+    text.gsub(/(`+)[^`]*\1|\{#?([A-Za-z_][\w.:#]*[!?=]?)\}/) do |match|
+      reference = Regexp.last_match(2)
+      if reference
+        as_code ? "`#{reference}`" : reference
+      else
+        match
+      end
+    end
   end
 
   def first_sentence(doc)
