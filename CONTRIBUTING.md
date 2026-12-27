@@ -53,6 +53,12 @@ curl -fsSLo /tmp/contract.json \
 POLI_CONTRACT=/tmp/contract.json bundle exec rspec
 ```
 
+The same run includes the census (`spec/support/census.rb`): it downloads the
+contract repository's `census/census.py` at the pinned commit and fails when
+the SDK that `surface.map` describes has a method, a parameter or an error
+code the contract does not, or lacks one it has. It needs Python 3.9+, curl
+and the network. The API's error codes go in `lib/poli_page/error_codes.rb`.
+
 Without `POLI_CONTRACT`, `bundle exec rspec` and `bundle exec rake` fail,
 locally, in the `pre-push` hook and in CI. To run specs without it, name the
 files or directory (`bundle exec rspec spec/poli_page`). Every case has to

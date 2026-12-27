@@ -437,7 +437,7 @@ end
 ```
 
 The full list of known API codes lives in `PoliPage::ErrorCodes` (see
-`lib/poli_page/errors.rb`).
+`lib/poli_page/error_codes.rb`).
 
 A 2xx answer whose body is not JSON, which comes from something between
 your app and the API (a proxy, a captive portal), raises

@@ -78,8 +78,8 @@ module PoliPage
       # @example
       #   thumbs = client.documents.thumbnails("doc_abc123", width: 320, format: "png", pages: [1])
       #   File.binwrite("page1.png", Base64.decode64(thumbs.first.data))
-      def thumbnails(id, **options)
-        set = thumbnail_options(**options)
+      def thumbnails(id, **options) # rubocop:disable Style/ArgumentsForwarding -- the census maps the name `options`
+        set = thumbnail_options(**options) # rubocop:disable Style/ArgumentsForwarding
         body = set.empty? ? {} : { thumbnails: set }
         parsed = @client.execute_post("#{path_for(id)}/thumbnails", body: body)
         # Fields this SDK does not know are ignored (sdk-specification.md §10).

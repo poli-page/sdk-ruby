@@ -24,15 +24,20 @@ module PoliPageCensus
     Dir.mktmpdir("poli-page-census-") do |sdk|
       FileUtils.cp_r([File.join(ROOT, "surface.map"), File.join(ROOT, "lib")], sdk)
       yield sdk if block_given?
-      output, errors, status = Open3.capture3(
-        { "POLI_CONTRACT" => File.expand_path(ENV.fetch("POLI_CONTRACT")) },
-        venv_python(census), File.join(census, "census.py"), chdir: sdk
-      )
-      # A crash or an unknown contract format exits non-zero and lists nothing.
-      raise "census.py failed: #{errors}" unless status.success? || !output.empty?
-
-      output.lines(chomp: true)
+      run(census, sdk)
     end
+  end
+
+  # `census.py` in the directory holding surface.map.
+  def run(census, sdk)
+    output, errors, status = Open3.capture3(
+      { "POLI_CONTRACT" => File.expand_path(ENV.fetch("POLI_CONTRACT")) },
+      venv_python(census), File.join(census, "census.py"), chdir: sdk
+    )
+    # A crash or an unknown contract format exits non-zero and lists nothing.
+    raise "census.py failed: #{errors}" unless status.success? || !output.empty?
+
+    output.lines(chomp: true)
   end
 
   # The directory holding the pinned census and its virtualenv.

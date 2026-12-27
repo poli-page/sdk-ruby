@@ -11,7 +11,8 @@ RSpec.describe PoliPage do
       splatted = (type.public_instance_methods - Object.public_instance_methods).select do |name|
         type.instance_method(name).parameters.any? { |kind, _| %i[rest keyrest].include?(kind) }
       end
-      expect(splatted).to be_empty
+      # The census reads the splat of `thumbnails` as the API's param: see its doc comment.
+      expect(splatted).to eq(type == PoliPage::Resources::Documents ? [:thumbnails] : [])
     end
   end
 end

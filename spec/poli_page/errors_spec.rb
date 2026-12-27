@@ -247,22 +247,11 @@ RSpec.describe PoliPage::Error do
 end
 
 RSpec.describe PoliPage::ErrorCodes do
-  it "exposes the 42 known API codes" do
-    expected = %w[
-      MISSING_API_KEY INVALID_API_KEY API_KEY_EXPIRED PROJECT_OUT_OF_SCOPE ORGANIZATION_CANCELLED ORGANIZATION_PURGED
-      FORBIDDEN VALIDATION_ERROR MISSING_DATA MISSING_TEMPLATE_SLUG PROJECT_REQUIRED_FOR_DOCUMENT NOT_FOUND
-      DOCUMENT_NOT_FOUND QUOTA_EXCEEDED OVERAGE_CAP_EXCEEDED INTERNAL_ERROR
-      PUBLISH_IN_PROGRESS ENVIRONMENT_MISMATCH PROJECT_NOT_IN_ENVIRONMENT
-      TEMPLATE_NOT_FOUND DOCUMENT_GONE ENVIRONMENT_PROTECTED ORGANIZATION_PAYMENT_GRACE
-      EMPTY_DOCUMENT STORAGE_ACCESS_DENIED ORGANIZATION_MIGRATING PROJECT_NOT_FOUND
-      TEMPLATE_ERROR TEMPLATE_UNSAFE THUMBNAILS_NOT_AVAILABLE RATE_LIMIT_EXCEEDED RENDER_BODY_TOO_LARGE
-      DOCUMENT_TOO_LARGE RENDER_TIMEOUT PROJECT_ROLE_REQUIRED PROJECT_ACCESS_REQUIRES_PRO PROOF_NOT_AVAILABLE
-      PROOF_SIGNING_UNAVAILABLE PROJECT_TOO_LARGE UPLOAD_NOT_FOUND UPLOAD_CHECKSUM_MISMATCH UPLOAD_FILE_MISSING
-    ]
-    expected.each do |name|
-      expect(described_class.const_get(name)).to eq(name)
-    end
-    expect(described_class.constants.map(&:to_s)).to match_array(expected)
+  # Which codes there are is the census's check (spec/contract/contract_spec.rb).
+  it "names each API code constant by its value" do
+    sdk_codes = %i[INVALID_OPTIONS NETWORK_ERROR TIMEOUT DOWNLOAD_FAILED INVALID_RESPONSE IO_ERROR]
+    api_codes = described_class.constants - sdk_codes
+    expect(api_codes.map { |name| described_class.const_get(name) }).to eq(api_codes.map(&:to_s))
   end
 
   it "no longer exports the version, GONE and PAYMENT_REQUIRED codes" do

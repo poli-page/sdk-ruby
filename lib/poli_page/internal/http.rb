@@ -52,7 +52,7 @@ module PoliPage
       # @return       [Array(String, String)] `[code, message]`
       def parse_error_body(body, status)
         parsed = parse_json_or_nil(body)
-        return ["INTERNAL_ERROR", "HTTP #{status}"] unless parsed.is_a?(Hash)
+        return [ErrorCodes::INTERNAL_ERROR, "HTTP #{status}"] unless parsed.is_a?(Hash)
 
         code = parsed.values_at("code", "error").compact.first || "unknown_error"
         message = parsed.values_at("detail", "title", "message").compact.first || "HTTP #{status}"
