@@ -5,7 +5,8 @@ module PoliPage
 
       def get: (String id) -> PoliPage::DocumentDescriptor
       def preview: (String id) -> PoliPage::DocumentPreviewResult
-      def thumbnails: (String id, **untyped options) -> Array[PoliPage::Thumbnail]
+      def thumbnails: (String id, ?width: Integer?, ?format: String?,
+                       ?quality: Integer?, ?pages: Array[Integer]?) -> Array[PoliPage::Thumbnail]
       def delete: (String id) -> nil
       def proof: (String id) -> PoliPage::DocumentProofResult
       def verify: (String sha256) -> PoliPage::VerifyResult

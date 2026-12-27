@@ -20,8 +20,19 @@ module PoliPage
     # symbolic link, the PDF goes to the file it points to, and the link
     # stays a link.
     #
-    # @param path   [String, Pathname]
-    # @param kwargs forwarded to `Resources::Render#pdf_stream`
+    # The other arguments are those of `Resources::Render#document`, passed on
+    # to `Resources::Render#pdf_stream`. A missing or unknown keyword raises
+    # `ArgumentError` before anything is written.
+    #
+    # @param path            [String, Pathname]
+    # @param project         [String]      project slug
+    # @param template        [String]      template slug inside the project
+    # @param data            [Hash]        template data
+    # @param format          [String, nil] page format; API default when nil
+    # @param orientation     [String, nil] "portrait" or "landscape"; API default when nil
+    # @param locale          [String, nil] BCP 47 (e.g. "en-US")
+    # @param metadata        [Hash, nil]   primitive-valued metadata
+    # @param idempotency_key [String, nil] caller-supplied UUID; auto-generated if nil
     # @return       [nil]
     # @raise        [PoliPage::FileWriteError] `io_error` when the file cannot be written (creating a
     #   parent directory, opening, writing or moving it into place): message
@@ -35,11 +46,16 @@ module PoliPage
     #     template: "welcome",
     #     data:     { name: "World" }
     #   )
-    def render_to_file(path, **kwargs)
+    def render_to_file(path, project:, template:, data:, format: nil, orientation: nil,
+                       locale: nil, metadata: nil, idempotency_key: nil)
       target = file_write { resolve_links(Pathname(path)) }
       temp = open_temp_file(target)
       begin
-        render.pdf_stream(**kwargs) { |chunk| file_write { temp.write(chunk) } }
+        render.pdf_stream(project: project, template: template, data: data,
+                          format: format, orientation: orientation, locale: locale,
+                          metadata: metadata, idempotency_key: idempotency_key) do |chunk|
+          file_write { temp.write(chunk) }
+        end
         file_write { move_into_place(temp, target) }
       ensure
         discard_temp_file(temp)

@@ -166,6 +166,11 @@ RSpec.describe PoliPage::Resources::Documents do
         .to raise_error(PoliPage::ValidationError) { |e| expect(e.code).to eq("VALIDATION_ERROR") }
     end
 
+    it "raises ArgumentError for an unknown keyword, before any request" do
+      expect { client.documents.thumbnails("doc_abc", widht: 320) }.to raise_error(ArgumentError, /widht/)
+      expect(a_request(:post, "https://api.poli.page/v1/documents/doc_abc/thumbnails")).not_to have_been_made
+    end
+
     it "omits nil-valued knobs from the wire body" do
       stub = stub_request(:post, "https://api.poli.page/v1/documents/doc_abc/thumbnails")
              .with do |req|

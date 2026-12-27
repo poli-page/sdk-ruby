@@ -45,6 +45,10 @@ module PoliPage
     # @api private — from PresignedFetch mixin
     def stream_bytes: (String url) { (String) -> void } -> void
 
-    def render_to_file: (String | Pathname path, **untyped kwargs) -> nil
+    def render_to_file: (String | Pathname path,
+                         project: String, template: String, data: Hash[untyped, untyped],
+                         ?format: String?, ?orientation: String?,
+                         ?locale: String?, ?metadata: Hash[untyped, untyped]?,
+                         ?idempotency_key: String?) -> nil
   end
 end

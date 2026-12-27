@@ -4,4 +4,14 @@ RSpec.describe PoliPage do
   it "has a version string" do
     expect(PoliPage::VERSION).to be_a(String)
   end
+
+  [PoliPage::Client, PoliPage::Resources::Render,
+   PoliPage::Resources::Documents, PoliPage::Resources::Auth].each do |type|
+    it "names every parameter of the public methods of #{type}" do
+      splatted = (type.public_instance_methods - Object.public_instance_methods).select do |name|
+        type.instance_method(name).parameters.any? { |kind, _| %i[rest keyrest].include?(kind) }
+      end
+      expect(splatted).to be_empty
+    end
+  end
 end

@@ -62,11 +62,10 @@ module PoliPage
       # `Base64.decode64(thumb.data)`).
       #
       # @param id      [String]
-      # @param options [Hash] Forwarded to the wire under `thumbnails:`.
-      #   - `width:` [Integer] 50-2000 px; API default 400
-      #   - `format:` ["jpeg" | "webp" | "png"]; API default "jpeg"
-      #   - `quality:` [Integer] 1-100 (jpeg only)
-      #   - `pages:` [Array<Integer>] 1-based page numbers; default all pages
+      # @param width   [Integer, nil]        thumbnail width in pixels, 50-2000; API default 400
+      # @param format  [String, nil]         "jpeg", "webp" or "png"; API default "jpeg"
+      # @param quality [Integer, nil]        1-100, only for "jpeg"
+      # @param pages   [Array<Integer>, nil] 1-based page numbers; all pages when nil
       # @return [Array<PoliPage::Thumbnail>]
       # @raise  [PoliPage::ValidationError]       on 400 (option out of bounds)
       # @raise  [PoliPage::PermissionDeniedError] on 403 `THUMBNAILS_NOT_AVAILABLE` (Free tier)
@@ -74,8 +73,8 @@ module PoliPage
       # @example
       #   thumbs = client.documents.thumbnails("doc_abc123", width: 320, format: "png", pages: [1])
       #   File.binwrite("page1.png", Base64.decode64(thumbs.first.data))
-      def thumbnails(id, **options)
-        set = options.compact
+      def thumbnails(id, width: nil, format: nil, quality: nil, pages: nil)
+        set = { width: width, format: format, quality: quality, pages: pages }.compact
         body = set.empty? ? {} : { thumbnails: set }
         parsed = @client.execute_post("#{path_for(id)}/thumbnails", body: body)
         # Fields this SDK does not know are ignored (sdk-specification.md §10).

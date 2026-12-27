@@ -6,6 +6,14 @@ This file documents breaking changes between releases of `poli-page`
 0.x, a breaking change bumps the minor version; from 1.0 on, only a major
 version does. Every breaking release comes with an entry here.
 
+## Unreleased
+
+### `documents.thumbnails` takes only its own keywords
+
+It forwarded any keyword to the API. It now takes `width:`, `format:`,
+`quality:` and `pages:`, and another one raises `ArgumentError` before any
+request. Remove or correct the extra keyword.
+
 ## From 0.11.0 to 0.13.0
 
 The SDK now shares its major.minor with the Poli Page API, so there is no
