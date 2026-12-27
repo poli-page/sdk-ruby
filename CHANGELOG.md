@@ -12,6 +12,8 @@ Breaking releases (minor bumps while on 0.x) are summarized in
 
 ### Added
 
+- A commit of main installs as a dependency (`gem "poli-page", git: …, ref: …`) with the version of the next
+  release, 0.29.0.
 - `client.render.preview(**input)` (`POST /v1/preview`) returns a `PoliPage::PreviewResult` (`html`, `page_count`):
   the preview HTML of a published template, with nothing stored or billed.
 - `DocumentDescriptor#diagnostics`: what a render did without failing, as a list of `PoliPage::Diagnostic` (`kind`,
