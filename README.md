@@ -560,7 +560,7 @@ client.render.pdf(project: "billing", template: "invoice",
 The gem ships RBS signatures under `sig/`. In CI, `spec/signatures_spec.rb`
 checks that they declare the public modules, methods, keywords (and whether
 each is required) and constants of `lib/`, and no others. Steep type-checks the
-public files of `lib/` in its lenient mode, reporting errors only: it does not
+files of `lib/` listed in the `Steepfile` in its lenient mode, errors only: it does not
 report a missing method or keyword, and neither check compares every declared
 type with the code. The render methods take keyword arguments, so Ruby
 checks them at call time — `Client#render.pdf` raises `ArgumentError`
