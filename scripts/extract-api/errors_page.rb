@@ -72,7 +72,8 @@ module ErrorsPage
     { code: "EMPTY_DOCUMENT",                when: "The render produced zero pages." },
     { code: "ENVIRONMENT_MISMATCH",          when: "A key caller named another environment. Cannot happen with this SDK." },
     { code: "RENDER_BODY_TOO_LARGE",         when: "Request body over 2 MB (413)." },
-    { code: "DOCUMENT_TOO_LARGE",            when: "The document exceeds an engine cap (413)." }
+    { code: "DOCUMENT_TOO_LARGE",            when: "The document exceeds an engine cap (413)." },
+    { code: "UNSUPPORTED_FEATURE",           when: "A render, a preview or thumbnails asked for a feature the API does not support (422). Not retryable." }
   ].freeze
 
   API_RATE = [

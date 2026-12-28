@@ -306,7 +306,8 @@ RSpec.describe PoliPage::Internal::HTTP do
       "PROJECT_TOO_LARGE" => [400, PoliPage::ValidationError],
       "UPLOAD_NOT_FOUND" => [404, PoliPage::NotFoundError],
       "UPLOAD_CHECKSUM_MISMATCH" => [409, PoliPage::APIError],
-      "UPLOAD_FILE_MISSING" => [409, PoliPage::APIError]
+      "UPLOAD_FILE_MISSING" => [409, PoliPage::APIError],
+      PoliPage::ErrorCodes::UNSUPPORTED_FEATURE => [422, PoliPage::APIError]
     }.each do |code, (status, klass)|
       it "returns #{klass} for #{status} #{code}, code verbatim and never retryable" do
         err = described_class.classify(status: status, code: code, message: "x", request_id: nil)
