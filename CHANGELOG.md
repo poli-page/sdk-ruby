@@ -25,7 +25,8 @@ Breaking releases (minor bumps while on 0.x) are summarized in
 - Known API codes `ACCOUNT_DELETION_SCHEDULED` and `ORGANIZATION_DELETION_SCHEDULED` (401),
   `ENVIRONMENT_NOT_FOUND` (404), `STORAGE_ERROR` and `TEMPLATE_HTML_MISSING` (500) in `PoliPage::ErrorCodes`.
 - Known API code `UNSUPPORTED_FEATURE` (422, not retried) in `PoliPage::ErrorCodes`, answered by
-  `render.document`, `render.pdf`, `render.pdf_stream`, `render.preview` and `documents.thumbnails`.
+  `render.document`, `render.pdf`, `render.pdf_stream`, `render_to_file`, `render.preview` and
+  `documents.thumbnails`.
 - The codes the SDK raises itself, as constants of `PoliPage::ErrorCodes`: `INVALID_OPTIONS`, `NETWORK_ERROR`,
   `TIMEOUT`, `DOWNLOAD_FAILED`, `INVALID_RESPONSE` and `IO_ERROR`.
 - `DocumentDescriptor#delete_after` (ISO 8601 String, or nil when the document is never deleted) and
