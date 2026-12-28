@@ -50,6 +50,7 @@ Returned by the Poli Page API. Uppercase, snake-case. The SDK forwards the code 
   { code: 'PROOF_NOT_AVAILABLE', when: 'The document has no recorded hash, so `documents.proof` has no proof to give (404).', recovery: 'Not retried.' },
   { code: 'VALIDATION_ERROR', when: 'The request body failed validation, e.g. thumbnail options out of bounds.', recovery: 'Read `message` for the field at fault.' },
   { code: 'MISSING_DATA', when: 'The request body lacks a required `data` field.', recovery: 'Pass `data: {}` (or with values) on every render call.' },
+  { code: 'UNSUPPORTED_FEATURE', when: 'A render, a preview or thumbnails asked for a feature the API does not support (422).', recovery: 'Not retried: read `message`.' },
   { code: 'ENVIRONMENT_PROTECTED', when: '`documents.delete` in a protected environment by a key without the owner or admin role.', recovery: 'Delete with a key that has the owner or admin role.' },
   { code: 'ORGANIZATION_PAYMENT_GRACE', when: 'The organization has unpaid invoices and is read-only.', recovery: 'Update the payment method in the dashboard.' },
   { code: 'RATE_LIMIT_EXCEEDED', when: 'Too many render requests for this key in a short window.', recovery: 'Automatically retried; spread the load if it persists.' },

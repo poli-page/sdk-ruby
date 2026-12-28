@@ -41,6 +41,7 @@ module PoliPage
     ORGANIZATION_PURGED             = "ORGANIZATION_PURGED"             # 410
     RENDER_BODY_TOO_LARGE           = "RENDER_BODY_TOO_LARGE"           # 413
     DOCUMENT_TOO_LARGE              = "DOCUMENT_TOO_LARGE"              # 413
+    UNSUPPORTED_FEATURE             = "UNSUPPORTED_FEATURE"             # 422
     RATE_LIMIT_EXCEEDED             = "RATE_LIMIT_EXCEEDED"             # 429
     QUOTA_EXCEEDED                  = "QUOTA_EXCEEDED"                  # 429
     OVERAGE_CAP_EXCEEDED            = "OVERAGE_CAP_EXCEEDED"            # 429

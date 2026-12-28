@@ -13,7 +13,7 @@ Breaking releases (minor bumps while on 0.x) are summarized in
 ### Added
 
 - A commit of main installs as a dependency (`gem "poli-page", git: …, ref: …`) with the version of the next
-  release, 0.29.0.
+  release, 0.31.0.
 - `client.render.preview(**input)` (`POST /v1/preview`) returns a `PoliPage::PreviewResult` (`html`, `page_count`):
   the preview HTML of a published template, with nothing stored or billed.
 - `DocumentDescriptor#diagnostics`: what a render did without failing, as a list of `PoliPage::Diagnostic` (`kind`,
@@ -24,6 +24,8 @@ Breaking releases (minor bumps while on 0.x) are summarized in
   in which organization and environment.
 - Known API codes `ACCOUNT_DELETION_SCHEDULED` and `ORGANIZATION_DELETION_SCHEDULED` (401),
   `ENVIRONMENT_NOT_FOUND` (404), `STORAGE_ERROR` and `TEMPLATE_HTML_MISSING` (500) in `PoliPage::ErrorCodes`.
+- Known API code `UNSUPPORTED_FEATURE` (422, not retried) in `PoliPage::ErrorCodes`, answered by
+  `render.document`, `render.pdf`, `render.pdf_stream`, `render.preview` and `documents.thumbnails`.
 - The codes the SDK raises itself, as constants of `PoliPage::ErrorCodes`: `INVALID_OPTIONS`, `NETWORK_ERROR`,
   `TIMEOUT`, `DOWNLOAD_FAILED`, `INVALID_RESPONSE` and `IO_ERROR`.
 - `DocumentDescriptor#delete_after` (ISO 8601 String, or nil when the document is never deleted) and
@@ -37,7 +39,7 @@ Breaking releases (minor bumps while on 0.x) are summarized in
   keyword raises `ArgumentError`; it was forwarded to the API.
 - `render_to_file` declares the render keywords. A missing or unknown one still raises `ArgumentError`, now before
   any parent directory is created.
-- The SDK passes every SDK case of the API contract v0.29.0 (contract format 4), with no skip list. The
+- The SDK passes every SDK case of the API contract v0.31.0 (contract format 4), with no skip list. The
   publish and upload routes are not exposed by this SDK, and the contract has no SDK case for them.
 - The reference pages take their methods, params and error codes from the contract: `render.preview` and
   `auth.whoami` get a page, the parameters of `render.pdf`, `render.pdf_stream` and `documents.thumbnails` are
