@@ -26,7 +26,7 @@ module PoliPage
       # @param id [String] the document id (e.g. `"doc_abc123"`)
       # @return [PoliPage::DocumentDescriptor]
       # @raise  [PoliPage::NotFoundError] on 404
-      # @raise  [PoliPage::GoneError]     on 410 `DOCUMENT_GONE` (deleted, or a sandbox document over 30 days old)
+      # @raise  [PoliPage::GoneError]     on 410 `DOCUMENT_GONE` (deleted, or an expired sandbox document)
       #
       # @example Re-fetch a stored document and download its PDF
       #   doc = client.documents.get("doc_abc123")
