@@ -46,6 +46,11 @@ Breaking releases (minor bumps while on 0.x) are summarized in
   `auth.whoami` get a page, the parameters of `render.pdf`, `render.pdf_stream` and `documents.thumbnails` are
   listed, and each method lists the codes of its errors.
 
+### Fixed
+
+- The docs and comments say that `sandbox` documents expire at most 7 days after
+  creation, not 30 days.
+
 ## [0.19.0] - 2026-12-05
 
 ### Added

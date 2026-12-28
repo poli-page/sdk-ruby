@@ -203,7 +203,7 @@ removal ships at once with no deprecation window.
 The `pp_test_` and `pp_sa_` prefixes are gone; standard and service keys
 share the one format above. Create a key in the environment you render in:
 a `sandbox` key replaces a test key (watermarked, not counted toward the
-monthly PDF quota, documents expire after 30 days), a `live` key renders
+monthly PDF quota, documents expire within 7 days), a `live` key renders
 unwatermarked, counted documents. The SDK passes the key through unchanged
 and never sends an environment.
 
