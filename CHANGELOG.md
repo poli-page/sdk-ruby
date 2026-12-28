@@ -46,6 +46,11 @@ Breaking releases (minor bumps while on 0.x) are summarized in
   `auth.whoami` get a page, the parameters of `render.pdf`, `render.pdf_stream` and `documents.thumbnails` are
   listed, and each method lists the codes of its errors.
 
+### Fixed
+
+- RBS: `DocumentDescriptor#project_slug` and `#template_id` are `String?`, as the API may send them as null. A type
+  check of your code now asks you to handle nil.
+
 ## [0.19.0] - 2026-12-05
 
 ### Added
