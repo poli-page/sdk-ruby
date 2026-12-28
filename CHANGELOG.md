@@ -48,6 +48,8 @@ Breaking releases (minor bumps while on 0.x) are summarized in
 
 ### Fixed
 
+- RBS: `DocumentDescriptor#project_slug` and `#template_id` are `String?`, as the API may send them as null. A type
+  check of your code now asks you to handle nil.
 - The docs and comments say that `sandbox` documents expire at most 7 days after
   creation, not 30 days.
 

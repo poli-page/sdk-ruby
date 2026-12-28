@@ -557,8 +557,12 @@ client.render.pdf(project: "billing", template: "invoice",
 
 ## Type system
 
-The gem ships RBS signatures under `sig/`. Steep checks them against the
-implementation in CI. The render methods take keyword arguments, so Ruby
+The gem ships RBS signatures under `sig/`. In CI, `spec/signatures_spec.rb`
+checks that they declare the public modules, methods, keywords (and whether
+each is required) and constants of `lib/`, and no others. Steep type-checks the
+files of `lib/` listed in the `Steepfile` in its lenient mode, errors only: it does not
+report a missing method or keyword, and neither check compares every declared
+type with the code. The render methods take keyword arguments, so Ruby
 checks them at call time — `Client#render.pdf` raises `ArgumentError`
 before any request if `project:`, `template:`, or `data:` is omitted, or if
 an unknown keyword (such as the removed `version:`) is passed.

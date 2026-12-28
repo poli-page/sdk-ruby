@@ -165,8 +165,8 @@ module PoliPage
     attr_reader document_id: String
     attr_reader organization_id: String
     attr_reader project_id: String?
-    attr_reader project_slug: String
-    attr_reader template_id: String
+    attr_reader project_slug: String?
+    attr_reader template_id: String?
     attr_reader template_slug: String?
     attr_reader environment: String
     attr_reader api_key_id: String?
