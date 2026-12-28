@@ -14,7 +14,7 @@ rescue PoliPage::Error => e
   when "PROJECT_ROLE_REQUIRED"      then warn "Your role on this restricted project is too low (see requiredRole in the body): ask a maintainer of the project, or an owner or admin, for it."
   when "PROJECT_ACCESS_REQUIRES_PRO" then warn "Project-level access needs the Pro plan or above."
   when "DOCUMENT_NOT_FOUND"         then warn "Answer 404" # also a stored document outside a restricted key's projects
-  when "DOCUMENT_GONE"              then warn "Answer 410" # deleted, or a sandbox document past 30 days
+  when "DOCUMENT_GONE"              then warn "Answer 410" # deleted, or an expired sandbox document
   else
     raise
   end

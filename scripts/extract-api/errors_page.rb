@@ -24,7 +24,7 @@ module ErrorsPage
     { code: "PoliPage::AuthenticationError",   when: "HTTP 401 — missing or invalid API key." },
     { code: "PoliPage::PermissionDeniedError", when: "HTTP 403 — key lacks permission for the requested resource." },
     { code: "PoliPage::NotFoundError",         when: "HTTP 404 — project/template slug or document id does not exist." },
-    { code: "PoliPage::GoneError",             when: "HTTP 410 — document deleted, or a sandbox document over 30 days old." },
+    { code: "PoliPage::GoneError",             when: "HTTP 410 — document deleted, or an expired sandbox document." },
     { code: "PoliPage::RateLimitError",        when: "HTTP 429 — per-key rate limit (retryable) or monthly quota / overage cap reached (not retryable)." },
     { code: "PoliPage::APIError",              when: "Any other 4xx / 5xx the SDK does not map to a more specific class." }
   ].freeze
@@ -59,7 +59,7 @@ module ErrorsPage
     { code: "TEMPLATE_NOT_FOUND",         when: "The template is absent from the environment's published copy." },
     { code: "DOCUMENT_NOT_FOUND",         when: "No stored document matches the supplied id." },
     { code: "PROOF_NOT_AVAILABLE",        when: "documents.proof on a document with no recorded hash (404). Not retried." },
-    { code: "DOCUMENT_GONE",              when: "Deleted document, or sandbox document older than 30 days (410)." }
+    { code: "DOCUMENT_GONE",              when: "Deleted document, or expired sandbox document (410)." }
   ].freeze
 
   API_VALIDATION = [

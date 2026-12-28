@@ -119,7 +119,7 @@ if [[ -n "${POLI_CONTRACT:-}" ]]; then
 else
   contract_dir="$(mktemp -d)"
   POLI_CONTRACT="${contract_dir}/contract.json"
-  curl -fsSL "https://raw.githubusercontent.com/poli-page/api-contract/${CONTRACT_SHA}/contract.json" \
+  curl -fsSL --retry 12 --retry-delay 5 --retry-max-time 90 "https://raw.githubusercontent.com/poli-page/api-contract/${CONTRACT_SHA}/contract.json" \
     -o "$POLI_CONTRACT" || fail "could not download the API contract ${CONTRACT_SHA}"
   ok "downloaded contract ${CONTRACT_SHA}"
 fi
