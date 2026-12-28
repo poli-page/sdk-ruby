@@ -20,6 +20,22 @@ RSpec.describe PoliPageSignatures do
     expect(types).to eq(%w[::String? ::String?])
   end
 
+  # An RSpec stub would add a singleton method, so the method is redefined and put back.
+  it "reports the keywords a forwarding method declares of its own" do
+    documents = PoliPage::Resources::Documents
+    original = documents.instance_method(:thumbnails)
+    begin
+      documents.remove_method(:thumbnails)
+      documents.define_method(:thumbnails) { |id, extra: nil, **options| [id, extra, options] }
+
+      expect(described_class.new(sig_dir).differences)
+        .to include(a_string_matching(/keywords of PoliPage::Resources::Documents#thumbnails: .*\?extra/))
+    ensure
+      documents.remove_method(:thumbnails)
+      documents.define_method(:thumbnails, original)
+    end
+  end
+
   # Each case edits one line of a copy of sig/ and names what the comparison must report.
   [
     ["a renamed keyword", "render.rbs", "?locale: String?", "?lang: String?",

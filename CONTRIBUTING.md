@@ -98,7 +98,9 @@ answers (it needs `POLI_CONTRACT`).
 2. Implement the minimum to make it pass.
 3. Add YARD `@param` / `@return` / `@raise` / `@example` blocks.
 4. Add the matching RBS signature in `sig/poli_page/` and run
-   `bundle exec steep check`.
+   `bundle exec steep check` and
+   `SIMPLECOV_NO_FAIL=1 bundle exec rspec spec/signatures_spec.rb`, which
+   fails when the method or one of its keywords is missing from `sig/`.
 5. Update `README.md` (Methods table) and `CHANGELOG.md` (`[Unreleased]`).
 
 ## Releasing

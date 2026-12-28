@@ -65,7 +65,7 @@ class PoliPageSignatures
   end
 
   def describe(keywords)
-    words = keywords.sort.map { |name, required| required || name == "**" ? name : "?#{name}" }
+    words = keywords.sort.map { |name, required| required ? name : "?#{name}" }
     "(#{words.join(", ")})"
   end
 
@@ -90,10 +90,15 @@ class PoliPageSignatures
   def lib_instance_methods(mod)
     names = own_ancestors(mod).flat_map { |a| a.public_instance_methods(false) }
     names << :initialize if mod.is_a?(Class) && mod.instance_method(:initialize).source_location
-    names.uniq.to_h do |name|
-      target = FORWARDED_KEYWORDS["#{mod.name}##{name}"] || mod.instance_method(name)
-      [name, keywords_of(target)]
-    end
+    names.uniq.to_h { |name| [name, instance_keywords(mod, name)] }
+  end
+
+  # A forwarding method is read from its target only while it takes nothing
+  # but the splat: keywords of its own are compared as they are.
+  def instance_keywords(mod, name)
+    keywords = keywords_of(mod.instance_method(name))
+    target = FORWARDED_KEYWORDS["#{mod.name}##{name}"]
+    target && keywords == { "**" => true } ? keywords_of(target) : keywords
   end
 
   # Methods written in Ruby only: `Data` defines its own in C.
@@ -109,7 +114,7 @@ class PoliPageSignatures
   end
 
   def data_class?(mod)
-    mod.is_a?(Class) && !mod.superclass.nil? && mod <= Data
+    mod.is_a?(Class) && mod <= Data
   end
 
   # A `Data` class takes its members, all required, unless its own

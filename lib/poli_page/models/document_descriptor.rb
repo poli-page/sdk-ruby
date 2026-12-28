@@ -24,17 +24,17 @@ module PoliPage
     :document_id,
     :organization_id,
     :project_id,         # nullable on the wire
-    :project_slug,
-    :template_id,
-    :template_slug,
+    :project_slug,       # nullable
+    :template_id,        # nullable
+    :template_slug,      # nullable
     :environment,        # any environment name ("sandbox", "live", "staging", ...)
-    :api_key_id,
+    :api_key_id,         # nullable
     :format,
     :orientation,        # nullable
     :locale,             # nullable
     :page_count,
     :size_bytes,
-    :sha256,
+    :sha256,             # nullable
     :created_at,         # ISO 8601 String — not parsed (no extra deps)
     :metadata,           # Hash with the API's String keys, exactly as stored; nil → {}
     :presigned_pdf_url,
