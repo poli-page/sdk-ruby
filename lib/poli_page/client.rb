@@ -82,7 +82,8 @@ module PoliPage
     def inspect
       "#<PoliPage::Client base_url=#{@base_url.inspect} timeout=#{@timeout} max_retries=#{@max_retries}>"
     end
-    alias to_s inspect
+
+    def to_s = inspect
 
     # Execute a POST request against `path` with `body` (snake_case hash;
     # caller's responsibility to compact nils). The SDK's field names are

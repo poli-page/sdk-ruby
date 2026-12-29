@@ -17,6 +17,10 @@ module PoliPageContract
       "deleteAfter" => :delete_after, "storage" => :storage
     }.freeze
 
+    DIAGNOSTIC_FIELDS = {
+      "kind" => :kind, "message" => :message, "elementId" => :element_id, "path" => :path
+    }.freeze
+
     # sdk-specification.md §7.9 (N-IDENTITY): wire name to reader.
     IDENTITY_AUTH_FIELDS = {
       "mode" => :mode, "keyType" => :key_type, "environment" => :environment, "role" => :role,
@@ -134,7 +138,14 @@ module PoliPageContract
     def describe_request(request, index, want, first_key)
       item = { "method" => request.verb, "path" => request.target, "auth" => auth(request),
                "idempotencyKey" => idempotency(request.headers["idempotency-key"], first_key) }
+      item.merge(describe_optional(request, index, want))
+    end
+
+    # The fields only some expected requests set.
+    def describe_optional(request, index, want)
+      item = {}
       item["json"] = json_body(request) if want.key?("json")
+      item["headers"] = headers(request, want["headers"]) if want.key?("headers")
       item["minGapMsBefore"] = gap(index, want["minGapMsBefore"]) if want.key?("minGapMsBefore")
       item
     end
@@ -164,15 +175,23 @@ module PoliPageContract
       end
     end
 
+    # A case without `options` passes none, so the client's defaults apply.
     def client_options
-      options = @case.fetch("options")
       {
         api_key: @api_key, base_url: @origin,
-        max_retries: options.fetch("maxRetries"),
-        retry_delay: options.fetch("retryDelayMs") / 1000.0,
-        timeout: options.fetch("timeoutMs") / 1000.0,
         on_request: ->(event) { @events << { "type" => "request", "attempt" => event.attempt } },
         on_retry: method(:on_retry)
+      }.merge(case_options)
+    end
+
+    def case_options
+      options = @case["options"]
+      return {} if options.nil?
+
+      {
+        max_retries: options.fetch("maxRetries"),
+        retry_delay: options.fetch("retryDelayMs") / 1000.0,
+        timeout: options.fetch("timeoutMs") / 1000.0
       }
     end
 
@@ -238,16 +257,34 @@ module PoliPageContract
       { "sha256" => Digest::SHA256.hexdigest(data), "length" => data.bytesize }
     end
 
+    # `expect.requests[].headers`: each expected name shows its pattern when
+    # the sent value matches it, else the sent value (nil when missing). The
+    # contract's User-Agent pattern accepts any SDK, so the SDK's own name is
+    # checked too.
+    def headers(request, patterns)
+      patterns.to_h do |name, pattern|
+        sent = request.headers[name.downcase]
+        matches = sent&.match?(Regexp.new(pattern))
+        matches &&= sent.start_with?("poli-page-sdk-#{SDK_NAME}/") if name.casecmp?("User-Agent")
+        [name, matches ? pattern : sent]
+      end
+    end
+
     # N-DESCRIPTOR: the §7.1 fields under their wire names, values as the
     # SDK returns them (`metadata` included: it must come back unchanged).
     # A nil `storage` is left out, and a nil `deleteAfter` with it.
     def descriptor(value)
       fields = DESCRIPTOR_FIELDS.transform_values { |reader| value.public_send(reader) }
+      fields["diagnostics"] = value.diagnostics.map { |entry| diagnostic(entry) } unless value.diagnostics.nil?
       return fields unless fields["storage"].nil?
 
       fields.delete("storage")
       fields.delete("deleteAfter") if fields["deleteAfter"].nil?
       fields
+    end
+
+    def diagnostic(value)
+      DIAGNOSTIC_FIELDS.transform_values { |reader| value.public_send(reader) }.compact
     end
 
     # N-IDENTITY: `{ auth, key, org }` with the §7.9 fields only.
