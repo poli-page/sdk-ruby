@@ -107,6 +107,12 @@ module ErrorsPage
     raise "extractor: errors page: #{stale.join(', ')} is not in the census" unless stale.empty?
   end
 
+  # One row per line: the contract's docs check reads a line's codes and
+  # statuses together.
+  def table(rows)
+    "<ErrorTable errors={[\n#{rows.map { |row| JSON.generate(row) }.join(",\n")}\n]} />"
+  end
+
   def build(census)
     check_codes(census)
     <<~MDX
@@ -123,37 +129,37 @@ module ErrorsPage
 
       Raised before any HTTP call, or in response to a network-layer failure.
 
-      <ErrorTable errors={#{JSON.generate(SDK_INTERNAL)}} />
+      #{table(SDK_INTERNAL)}
 
       ## API error classes (by HTTP status)
 
       The transport classifies API responses into one of these subclasses based on HTTP status. The `#code` reader carries the machine-readable string from the response body.
 
-      <ErrorTable errors={#{JSON.generate(API_BY_STATUS)}} />
+      #{table(API_BY_STATUS)}
 
       ## Authentication codes
 
-      <ErrorTable errors={#{JSON.generate(API_AUTH)}} />
+      #{table(API_AUTH)}
 
       ## Organization state and permission codes
 
-      <ErrorTable errors={#{JSON.generate(API_BILLING)}} />
+      #{table(API_BILLING)}
 
       ## Not-found codes
 
-      <ErrorTable errors={#{JSON.generate(API_NOT_FOUND)}} />
+      #{table(API_NOT_FOUND)}
 
       ## Validation codes
 
-      <ErrorTable errors={#{JSON.generate(API_VALIDATION)}} />
+      #{table(API_VALIDATION)}
 
       ## Rate and quota codes
 
-      <ErrorTable errors={#{JSON.generate(API_RATE)}} />
+      #{table(API_RATE)}
 
       ## Server codes
 
-      <ErrorTable errors={#{JSON.generate(API_SERVER)}} />
+      #{table(API_SERVER)}
     MDX
   end
 end
