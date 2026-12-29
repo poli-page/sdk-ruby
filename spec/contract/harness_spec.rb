@@ -13,14 +13,14 @@ RSpec.describe PoliPageContract do
   end
 
   describe ".load_contract" do
-    it "loads formatVersion 4" do
+    it "loads formatVersion 6" do
       Dir.mktmpdir do |dir|
-        expect(described_class.load_contract(write_json(dir, { "formatVersion" => 4 })))
-          .to eq({ "formatVersion" => 4 })
+        expect(described_class.load_contract(write_json(dir, { "formatVersion" => 6 })))
+          .to eq({ "formatVersion" => 6 })
       end
     end
 
-    [3, 5].each do |version|
+    [5, 7].each do |version|
       it "rejects formatVersion #{version}, which it does not know" do
         Dir.mktmpdir do |dir|
           expect { described_class.load_contract(write_json(dir, { "formatVersion" => version })) }
@@ -108,6 +108,66 @@ RSpec.describe PoliPageContract do
     it "shows the bound when the call lasted at least that long, and the shortfall otherwise" do
       expect(with_call_ms(480).describe_call_duration(480)).to eq(480)
       expect(with_call_ms(479).describe_call_duration(480)).to eq("only 479 ms")
+    end
+
+    describe "client options" do
+      def options_of(kase)
+        described_class.new(kase).send(:client_options).except(:api_key, :base_url, :on_request, :on_retry)
+      end
+
+      it "passes the case's options, in seconds" do
+        kase = { "options" => { "maxRetries" => 1, "retryDelayMs" => 20, "timeoutMs" => 1000 } }
+        expect(options_of(kase)).to eq({ max_retries: 1, retry_delay: 0.02, timeout: 1.0 })
+      end
+
+      it "passes none when the case has no options, so the client's defaults apply" do
+        expect(options_of({})).to eq({})
+      end
+    end
+
+    describe "expected request headers" do
+      let(:patterns) do
+        { "Accept" => "^application/json$", "User-Agent" => "^poli-page-sdk-(node|ruby)/[0-9.]+$" }
+      end
+      let(:sent) { { "accept" => "application/json", "user-agent" => "poli-page-sdk-ruby/1.2.3" } }
+
+      # Name of the case => the headers that differ from `sent`, and what the
+      # description shows that differs from `patterns`.
+      {
+        "shows each pattern a sent header matches" => [{}, {}],
+        "shows the sent value that does not match" => [{ "accept" => "text/html" }, { "Accept" => "text/html" }],
+        "shows a missing header as nil" => [{ "accept" => nil }, { "Accept" => nil }],
+        "refuses another SDK's User-Agent" =>
+          [{ "user-agent" => "poli-page-sdk-node/1.2.3" }, { "User-Agent" => "poli-page-sdk-node/1.2.3" }]
+      }.each do |name, (changed, shown)|
+        it name do
+          request = PoliPageSpec::MockHTTPServer::Recorded.new(headers: sent.merge(changed).compact)
+          expect(run.send(:headers, request, patterns)).to eq(patterns.merge(shown))
+        end
+      end
+    end
+
+    describe "descriptor diagnostics (N-DESCRIPTOR)" do
+      def normalized(diagnostics)
+        fields = described_class::DESCRIPTOR_FIELDS.values.to_h { |reader| [reader, nil] }
+        value = PoliPage::DocumentDescriptor.new(**fields, diagnostics: diagnostics, _client: nil)
+        run.send(:descriptor, value)
+      end
+
+      it "is left out when the response has none" do
+        expect(normalized(nil)).not_to have_key("diagnostics")
+      end
+
+      it "keeps each entry under its wire names, without an absent elementId or path" do
+        entries = [
+          PoliPage::Diagnostic.new(kind: "clipped", message: "m", element_id: "terms", path: nil),
+          PoliPage::Diagnostic.new(kind: "missing-asset", message: "n", element_id: nil, path: "a.png")
+        ]
+        expect(normalized(entries)["diagnostics"]).to eq(
+          [{ "kind" => "clipped", "message" => "m", "elementId" => "terms" },
+           { "kind" => "missing-asset", "message" => "n", "path" => "a.png" }]
+        )
+      end
     end
 
     it "rejects a method this SDK does not expose" do

@@ -32,6 +32,13 @@ RSpec.shared_examples "the API contract file" do
     expect(errors.dig("PROJECT_REQUIRED_FOR_DOCUMENT", "message")).to eq(constants::MESSAGE_PROJECT_REQUIRED)
   end
 
+  it "has the client defaults of the contract" do
+    expect(
+      "baseUrl" => constants::DEFAULT_BASE_URL, "maxRetries" => constants::DEFAULT_MAX_RETRIES,
+      "retryDelayMs" => constants::DEFAULT_RETRY_DELAY * 1000, "timeoutMs" => constants::DEFAULT_TIMEOUT * 1000
+    ).to eq(policy.fetch("defaults"))
+  end
+
   it "has the retry policy of the contract" do
     expect(constants::NON_RETRYABLE_CODES).to match_array(policy.fetch("nonRetryableCodes"))
     expect(constants::RETRY_AFTER_CAP * 1000).to eq(policy.fetch("retryAfterClampMs"))

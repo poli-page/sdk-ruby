@@ -37,6 +37,15 @@ RSpec.describe PoliPage::Client do
     end
   end
 
+  describe "#inspect and #to_s" do
+    %i[inspect to_s].each do |method|
+      it "leaves the API key out of ##{method}" do
+        printed = described_class.new(api_key: api_key).public_send(method)
+        expect(printed).to eq('#<PoliPage::Client base_url="https://api.poli.page" timeout=60 max_retries=2>')
+      end
+    end
+  end
+
   describe "request execution" do
     subject(:client) { described_class.new(api_key: api_key, max_retries: 0) }
 

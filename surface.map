@@ -1,10 +1,26 @@
 {
 	"sdk": "ruby",
-	"files": ["lib/poli_page/render.rb", "lib/poli_page/documents.rb", "lib/poli_page/auth.rb"],
+	"files": ["lib/poli_page/client.rb", "lib/poli_page/internal/presigned_fetch.rb", "lib/poli_page/render.rb", "lib/poli_page/documents.rb", "lib/poli_page/auth.rb"],
 	"types": {
 		"render": ["Render"],
 		"documents": ["Documents"],
 		"auth": ["Auth"]
+	},
+	"client": ["Client"],
+	"clientMembers": {
+		"base_url": "reads the configured base URL",
+		"max_retries": "reads the configured retry count",
+		"retry_delay": "reads the configured backoff base, in seconds",
+		"timeout": "reads the configured timeout, in seconds",
+		"inspect": "redacts the API key from the printed client",
+		"to_s": "redacts the API key, as inspect does",
+		"execute_post": "@api private: the resource namespaces send their requests through it",
+		"execute_post_raw": "@api private: render.preview reads its text/html answer",
+		"execute_get": "@api private: the resource namespaces send their requests through it",
+		"execute_get_raw": "@api private: documents.preview reads its text/html answer",
+		"execute_delete": "@api private: documents.delete sends its request through it",
+		"fetch_bytes": "@api private: downloads a presigned URL, from Internal::PresignedFetch",
+		"stream_bytes": "@api private: streams a presigned URL, from Internal::PresignedFetch"
 	},
 	"codes": ["lib/poli_page/error_codes.rb"],
 	"params": { "options": "thumbnails" },
