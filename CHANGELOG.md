@@ -41,7 +41,7 @@ Breaking releases (minor bumps while on 0.x) are summarized in
   keyword raises `ArgumentError`; it was forwarded to the API.
 - `render_to_file` declares the render keywords. A missing or unknown one still raises `ArgumentError`, now before
   any parent directory is created.
-- The SDK passes every SDK case of the API contract v0.32.0-dev.7 (contract format 6), with no skip list. The
+- The SDK passes every SDK case of the API contract v0.32.0-dev.11 (contract format 6), with no skip list. The
   publish and upload routes are not exposed by this SDK, and the contract has no SDK case for them.
 - The reference pages take their methods, params and error codes from the contract: `render.preview` and
   `auth.whoami` get a page, the parameters of `render.pdf`, `render.pdf_stream` and `documents.thumbnails` are
