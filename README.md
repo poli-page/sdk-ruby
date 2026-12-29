@@ -344,6 +344,8 @@ through as a `Bearer` token and does not check its format.
 | `retry_delay:`| `Numeric` (seconds)        | `0.5`                      | Base delay before the first retry            |
 | `timeout:`    | `Numeric` (seconds)        | `60`                       | Per-attempt timeout, body included; also bounds the PDF download |
 | `logger:`     | `Logger` (any duck type)   | `nil`                      | Hook errors and DEBUG events here            |
+| `on_request:` | `#call(PoliPage::RequestEvent)` | `nil`                 | Called before each HTTP attempt              |
+| `on_response:`| `#call(PoliPage::ResponseEvent)` | `nil`                | Called on each 2xx answer                    |
 | `on_retry:`   | `#call(PoliPage::RetryEvent)`| `nil`                    | Called when a retry is scheduled             |
 | `on_error:`   | `#call(PoliPage::Error)`   | `nil`                      | Called when a call terminates in error       |
 | `proxy:`      | `String` (URL)             | `nil` (uses env)           | Override HTTP proxy; e.g. `"http://u:p@host:8080"` |
@@ -504,8 +506,9 @@ For streaming methods, the block is the cancellation point: `break` or
 
 ## Observability
 
-Two hooks fire at well-defined points. They're synchronous, optional, and
-never break the request:
+Four hooks, `on_request:`, `on_response:`, `on_retry:` and `on_error:`, fire
+at well-defined points. They're synchronous, optional, and never break the
+request:
 
 <!-- example: examples/docs/observability-hooks.rb -->
 ```ruby

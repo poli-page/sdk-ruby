@@ -1,6 +1,6 @@
 ---
 title: Observability
-description: Hooks for logging retries and errors without coupling to a logger.
+description: Hooks for logging requests, retries and errors without coupling to a logger.
 ---
 
 import { Code } from '@astrojs/starlight/components';
@@ -8,14 +8,16 @@ import observabilityLogger from '@examples/docs/observability-logger.rb?raw';
 import observabilityMetrics from '@examples/docs/observability-metrics.rb?raw';
 import observabilityHooks from '@examples/docs/observability-hooks.rb?raw';
 
-The SDK exposes two optional callable hooks on the constructor: `on_retry:` and `on_error:`. They give you the raw signal needed to instrument the SDK with whatever logger, metrics library, or tracing library you use, without baking a dependency into the SDK itself. Hook failures are caught and logged to the constructor-supplied `logger:` (when present), never re-raised.
+The SDK exposes four optional callable hooks on the constructor: `on_request:`, `on_response:`, `on_retry:` and `on_error:`. They give you the raw signal needed to instrument the SDK with whatever logger, metrics library, or tracing library you use, without baking a dependency into the SDK itself. Hook failures are caught and logged to the constructor-supplied `logger:` (when present), never re-raised.
 
 ## The hooks
 
+- `on_request:` — fires before each HTTP attempt, retries included. The argument is a `PoliPage::RequestEvent` with `#method` (`"GET"`, `"POST"` or `"DELETE"`), `#url`, and `#attempt` (1 for the first attempt).
+- `on_response:` — fires on each 2xx answer; any other goes to `on_retry:` or `on_error:`. The argument is a `PoliPage::ResponseEvent` with `#status`, `#request_id` (`nil` when the API sends none), and `#duration_ms`.
 - `on_retry:` — fires before a retry attempt. The argument is a `PoliPage::RetryEvent` with `#attempt` (the attempt about to start: 2 for the first retry), `#delay_ms` (milliseconds), and `#reason` (the `PoliPage::Error` that triggered the retry).
 - `on_error:` — fires once when a request fails terminally (after retries are exhausted). The argument is the `PoliPage::Error` about to be raised.
 
-Both hooks are fire-and-forget. The SDK does not let them mutate request behavior; an exception raised inside a hook is rescued and logged.
+The hooks are fire-and-forget. The SDK does not let them mutate request behavior; an exception raised inside a hook is rescued and logged.
 
 ## Wiring a logger
 
@@ -25,7 +27,7 @@ Pass any `Logger`-shaped object to `logger:`. Hook exceptions are written there 
 
 ## Wiring metrics or tracing
 
-`on_retry:` and `on_error:` are the integration points for StatsD / OpenTelemetry / Sentry:
+The hooks are the integration points for StatsD / OpenTelemetry / Sentry:
 
 <Code code={observabilityMetrics} lang="ruby" />
 

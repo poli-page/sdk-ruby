@@ -1,5 +1,7 @@
 # frozen_string_literal: true
 
+require_relative "method_pages"
+
 # Build `reference/types.mdx` — public types/value-objects/error-class summary.
 module TypesPage
   module_function
@@ -13,10 +15,25 @@ module TypesPage
     "PoliPage::RenderInput",
     "PoliPage::ThumbnailOptions",
     "PoliPage::DocumentDescriptor",
+    "PoliPage::Diagnostic",
+    "PoliPage::PreviewResult",
     "PoliPage::DocumentPreviewResult",
     "PoliPage::Thumbnail",
+    "PoliPage::DocumentProofResult",
+    "PoliPage::DocumentProof",
+    "PoliPage::DocumentProofDocument",
+    "PoliPage::DocumentProofHashes",
+    "PoliPage::VerifyResult",
+    "PoliPage::IntegrityMatch",
+    "PoliPage::Identity",
+    "PoliPage::IdentityAuth",
+    "PoliPage::IdentityServiceAccount",
+    "PoliPage::IdentityKey",
+    "PoliPage::IdentityOrg",
     "PoliPage::PageFormat",
     "PoliPage::Orientation",
+    "PoliPage::RequestEvent",
+    "PoliPage::ResponseEvent",
     "PoliPage::RetryEvent"
   ].freeze
 
@@ -25,7 +42,7 @@ module TypesPage
       node = YARD::Registry.at(path)
       next if node.nil?
 
-      lede = first_paragraph(node.docstring.to_s)
+      lede = MethodPages.format_yard_references(first_paragraph(node.docstring.to_s))
       lede = "_(See the source for the full definition.)_" if lede.empty?
       "### `#{path}`\n\n#{lede}\n"
     end.compact

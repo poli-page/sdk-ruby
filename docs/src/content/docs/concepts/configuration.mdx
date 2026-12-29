@@ -16,7 +16,7 @@ import configuration from '@examples/docs/configuration.rb?raw';
 - `max_retries:` — maximum retry attempts for retryable errors. Defaults to `2` (three total attempts).
 - `retry_delay:` — initial retry backoff in seconds. Defaults to `0.5`. Doubles each attempt.
 - `logger:` — a `Logger` instance; hook failures are logged here.
-- `on_retry:` / `on_error:` — observability hooks. Never block, never mutate.
+- `on_request:` / `on_response:` / `on_retry:` / `on_error:` — observability hooks. Never block, never mutate.
 - `proxy:` — explicit proxy URL. `http_proxy` / `https_proxy` env vars are honored automatically when this is `nil`.
 - `ca_file:` / `ca_path:` — custom TLS trust store for corporate MITM proxies.
 
