@@ -23,7 +23,7 @@ module ClientPage
 
       import MethodSignature from '@preset/components/MethodSignature.astro';
 
-      <MethodSignature lang="ruby" code={`PoliPage::Client.new(api_key:, base_url: ..., max_retries: 2, retry_delay: 0.5, timeout: 60, logger: nil, on_retry: nil, on_error: nil, proxy: nil, ca_file: nil, ca_path: nil)`} />
+      <MethodSignature lang="ruby" code={`#{signature}`} />
 
       #{lede}
 
@@ -42,6 +42,16 @@ module ClientPage
       - [Errors](../errors/)
       - [Runtime support](../runtime-support/)
     MDX
+  end
+
+  # `PoliPage::Client.new(…)` with the keywords and defaults `#initialize` declares.
+  def signature
+    params = YARD::Registry.at("PoliPage::Client#initialize").parameters.map do |keyword, default|
+      # A default is a literal or one of the SDK's constants.
+      constant = default && YARD::Registry.resolve(YARD::Registry.at("PoliPage::Client"), default)
+      [keyword, constant ? constant.value.sub(/\s*#.*/, "") : default].compact.join(" ")
+    end
+    "PoliPage::Client.new(#{params.join(', ')})"
   end
 
   def first_paragraph(doc)

@@ -2,8 +2,10 @@
 
 require "yard"
 require_relative "../scripts/extract-api/census"
+require_relative "../scripts/extract-api/client_page"
 require_relative "../scripts/extract-api/errors_page"
 require_relative "../scripts/extract-api/method_pages"
+require_relative "../scripts/extract-api/types_page"
 
 # A census small enough to read the rules on.
 module DocsCensusExample
@@ -138,6 +140,38 @@ RSpec.describe ErrorsPage do
 
       expect { described_class.check_codes(census) }.to raise_error(message)
     end
+  end
+end
+
+# What the SDK exports and the hand-written docs name one by one.
+RSpec.describe "The docs of the public surface" do # rubocop:disable RSpec/DescribeClass
+  let(:root) { File.expand_path("..", __dir__) }
+  let(:keywords) { PoliPage::Client.instance_method(:initialize).parameters.map { |_kind, name| "#{name}:" } }
+
+  ["README.md", "docs/src/content/docs/concepts/configuration.mdx"].each do |page|
+    it "names every keyword of Client.new in #{page}" do
+      text = File.read(File.join(root, page), encoding: "UTF-8")
+
+      expect(keywords.reject { |keyword| text.include?("`#{keyword}`") }).to eq([])
+    end
+  end
+
+  it "shows the keywords and defaults of Client#initialize in the signature" do
+    YARD::Registry.clear
+    YARD.parse(%w[client internal/constants].map { |file| File.join(root, "lib/poli_page/#{file}.rb") })
+
+    expect(ClientPage.signature).to eq(
+      'PoliPage::Client.new(api_key:, base_url: "https://api.poli.page", max_retries: 2, retry_delay: 0.5, ' \
+      "timeout: 60, logger: nil, on_request: nil, on_response: nil, on_retry: nil, on_error: nil, " \
+      "proxy: nil, ca_file: nil, ca_path: nil)"
+    )
+  end
+
+  it "lists every public value object on the types page" do
+    values = PoliPage.constants.map { |name| PoliPage.const_get(name) }
+                     .select { |value| value.is_a?(Class) && value < Data }
+
+    expect(values.map(&:name) - TypesPage::PUBLIC_TYPES).to eq([])
   end
 end
 
