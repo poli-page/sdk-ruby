@@ -325,7 +325,7 @@ through as a `Bearer` token and does not check its format.
 | `client.render.preview(**input)`                | `PoliPage::PreviewResult`          | Preview HTML, nothing stored or billed              |
 | `client.documents.get(id)`                      | `PoliPage::DocumentDescriptor`     | Retrieve a stored document                          |
 | `client.documents.preview(id)`                  | `PoliPage::DocumentPreviewResult`  | Stored document's paginated HTML                    |
-| `client.documents.thumbnails(id, short_side:, …)`    | `Array<PoliPage::Thumbnail>`       | Page thumbnails (JPEG/PNG/WebP, base64)             |
+| `client.documents.thumbnails(id, short_side:, …)` | `Array<PoliPage::Thumbnail>`       | Page thumbnails (JPEG/PNG/WebP, base64)             |
 | `client.documents.delete(id)`                   | `nil`                              | Soft-delete a stored document (idempotent)          |
 | `client.documents.proof(id)`                    | `PoliPage::DocumentProofResult`    | The document's proof and its signed JWS             |
 | `client.documents.verify(sha256)`               | `PoliPage::VerifyResult`           | The documents whose PDF has this SHA-256            |
