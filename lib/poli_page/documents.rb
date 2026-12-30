@@ -69,7 +69,9 @@ module PoliPage
       #
       # @param id [String]
       # @param options [Hash] the thumbnail options below
-      # @option options [Integer, nil]        :width   thumbnail width in pixels, 50-2000; API default 400
+      # @option options [Integer, nil]        :short_side short side of each page in pixels, whatever its orientation,
+      #   50-2000; API default 400
+      # @option options [Integer, nil]        :width   deprecated: use `short_side`; the API refuses both together
       # @option options [String, nil]         :format  "jpeg", "webp" or "png"; API default "jpeg"
       # @option options [Integer, nil]        :quality 1-100, only for "jpeg"
       # @option options [Array<Integer>, nil] :pages   1-based page numbers; all pages when nil
@@ -78,7 +80,7 @@ module PoliPage
       # @raise  [PoliPage::PermissionDeniedError] on 403 `THUMBNAILS_NOT_AVAILABLE` (Free tier)
       #
       # @example
-      #   thumbs = client.documents.thumbnails("doc_abc123", width: 320, format: "png", pages: [1])
+      #   thumbs = client.documents.thumbnails("doc_abc123", short_side: 320, format: "png", pages: [1])
       #   File.binwrite("page1.png", Base64.decode64(thumbs.first.data))
       def thumbnails(id, **options) # rubocop:disable Style/ArgumentsForwarding -- the census maps the name `options`
         set = PoliPage::ThumbnailOptions.new(**options).to_h # rubocop:disable Style/ArgumentsForwarding

@@ -40,27 +40,27 @@ end
 RSpec.describe PoliPage::ThumbnailOptions do
   it "makes every option optional, defaulting to nil" do
     opts = described_class.new
-    expect(opts.width).to be_nil
+    expect(opts.short_side).to be_nil
     expect(opts.format).to be_nil
     expect(opts.quality).to be_nil
     expect(opts.pages).to be_nil
   end
 
-  it "carries width, format, quality, pages" do
-    opts = described_class.new(width: 320, format: "jpeg", quality: 80, pages: [1, 2])
-    expect(opts.width).to eq(320)
+  it "carries short_side, format, quality, pages" do
+    opts = described_class.new(short_side: 320, format: "jpeg", quality: 80, pages: [1, 2])
+    expect(opts.short_side).to eq(320)
     expect(opts.format).to eq("jpeg")
     expect(opts.quality).to eq(80)
     expect(opts.pages).to eq([1, 2])
   end
 
   it "#to_h drops nil-valued knobs" do
-    opts = described_class.new(width: 320, format: "png")
-    expect(opts.to_h).to eq(width: 320, format: "png")
+    opts = described_class.new(short_side: 320, format: "png")
+    expect(opts.to_h).to eq(short_side: 320, format: "png")
     expect(described_class.new.to_h).to eq({})
   end
 
   it "is frozen" do
-    expect(described_class.new(width: 320)).to be_frozen
+    expect(described_class.new(short_side: 320)).to be_frozen
   end
 end

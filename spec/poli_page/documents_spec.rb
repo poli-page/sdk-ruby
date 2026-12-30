@@ -111,11 +111,11 @@ RSpec.describe PoliPage::Resources::Documents do
       stub = stub_request(:post, "https://api.poli.page/v1/documents/doc_abc/thumbnails")
              .with do |req|
                body = JSON.parse(req.body)
-               body == { "thumbnails" => { "width" => 320, "format" => "png" } }
+               body == { "thumbnails" => { "shortSide" => 320, "format" => "png" } }
              end
              .to_return(status: 200, body: thumbs_response)
 
-      thumbs = client.documents.thumbnails("doc_abc", width: 320, format: "png")
+      thumbs = client.documents.thumbnails("doc_abc", short_side: 320, format: "png")
       expect(thumbs).to be_an(Array)
       expect(thumbs.size).to eq(2)
       expect(thumbs.first).to be_a(PoliPage::Thumbnail)
@@ -127,7 +127,7 @@ RSpec.describe PoliPage::Resources::Documents do
     it "URL-encodes the document id" do
       stub_request(:post, "https://api.poli.page/v1/documents/doc%20with%20space/thumbnails")
         .to_return(status: 200, body: thumbs_response)
-      result = client.documents.thumbnails("doc with space", width: 320)
+      result = client.documents.thumbnails("doc with space", short_side: 320)
       expect(result).to be_an(Array)
     end
 
@@ -143,7 +143,7 @@ RSpec.describe PoliPage::Resources::Documents do
       stub = stub_request(:post, "https://api.poli.page/v1/documents/doc_abc/thumbnails")
              .with { |req| JSON.parse(req.body) == {} }
              .to_return(status: 200, body: thumbs_response)
-      client.documents.thumbnails("doc_abc", width: nil, format: nil)
+      client.documents.thumbnails("doc_abc", short_side: nil, format: nil)
       expect(stub).to have_been_requested
     end
 
@@ -151,18 +151,18 @@ RSpec.describe PoliPage::Resources::Documents do
       stub = stub_request(:post, "https://api.poli.page/v1/documents/doc_abc/thumbnails")
              .with do |req|
                JSON.parse(req.body) == {
-                 "thumbnails" => { "width" => 10, "format" => "webp", "quality" => 500, "pages" => [0] }
+                 "thumbnails" => { "shortSide" => 10, "format" => "webp", "quality" => 500, "pages" => [0] }
                }
              end
              .to_return(status: 200, body: thumbs_response)
-      client.documents.thumbnails("doc_abc", width: 10, format: "webp", quality: 500, pages: [0])
+      client.documents.thumbnails("doc_abc", short_side: 10, format: "webp", quality: 500, pages: [0])
       expect(stub).to have_been_requested
     end
 
     it "surfaces the API's 400 VALIDATION_ERROR for out-of-bounds options" do
       stub_request(:post, "https://api.poli.page/v1/documents/doc_abc/thumbnails")
-        .to_return(status: 400, body: '{"error":"VALIDATION_ERROR","detail":"width must be >= 50"}')
-      expect { client.documents.thumbnails("doc_abc", width: 10) }
+        .to_return(status: 400, body: '{"error":"VALIDATION_ERROR","detail":"shortSide must be >= 50"}')
+      expect { client.documents.thumbnails("doc_abc", short_side: 10) }
         .to raise_error(PoliPage::ValidationError) { |e| expect(e.code).to eq("VALIDATION_ERROR") }
     end
 
@@ -175,10 +175,10 @@ RSpec.describe PoliPage::Resources::Documents do
       stub = stub_request(:post, "https://api.poli.page/v1/documents/doc_abc/thumbnails")
              .with do |req|
                body = JSON.parse(req.body)
-               body["thumbnails"] == { "width" => 320 }
+               body["thumbnails"] == { "shortSide" => 320 }
              end
              .to_return(status: 200, body: thumbs_response)
-      client.documents.thumbnails("doc_abc", width: 320)
+      client.documents.thumbnails("doc_abc", short_side: 320)
       expect(stub).to have_been_requested
     end
   end

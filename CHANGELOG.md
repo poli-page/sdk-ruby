@@ -12,6 +12,8 @@ Breaking releases (minor bumps while on 0.x) are summarized in
 
 ### Added
 
+- `short_side:` on `documents.thumbnails` and `PoliPage::ThumbnailOptions`: the short side of each page in pixels,
+  whatever its orientation. `width:` is its deprecated name; the API refuses both together.
 - A commit of main installs as a dependency (`gem "poli-page", git: …, ref: …`) with the version of the next
   release, 0.32.0.
 - `client.render.preview(**input)` (`POST /v1/preview`) returns a `PoliPage::PreviewResult` (`html`, `page_count`):
@@ -37,11 +39,11 @@ Breaking releases (minor bumps while on 0.x) are summarized in
 
 ### Changed
 
-- **BREAKING**: `documents.thumbnails` takes only the keywords `width:`, `format:`, `quality:` and `pages:`. Another
+- **BREAKING**: `documents.thumbnails` takes only the keywords `short_side:`, `width:`, `format:`, `quality:` and `pages:`. Another
   keyword raises `ArgumentError`; it was forwarded to the API.
 - `render_to_file` declares the render keywords. A missing or unknown one still raises `ArgumentError`, now before
   any parent directory is created.
-- The SDK passes every SDK case of the API contract v0.32.0-dev.11 (contract format 6), with no skip list. The
+- The SDK passes every SDK case of the API contract v0.32.0 (contract format 6), with no skip list. The
   publish and upload routes are not exposed by this SDK, and the contract has no SDK case for them.
 - The reference pages take their methods, params and error codes from the contract: `render.preview` and
   `auth.whoami` get a page, the parameters of `render.pdf`, `render.pdf_stream` and `documents.thumbnails` are

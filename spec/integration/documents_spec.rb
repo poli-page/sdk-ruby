@@ -61,7 +61,7 @@ RSpec.describe "PoliPage::Client#documents.* (integration)" do
   end
 
   it "documents.thumbnails returns an array of Thumbnail" do
-    thumbs = thumbnails_or_skip(descriptor.document_id, width: 320)
+    thumbs = thumbnails_or_skip(descriptor.document_id, short_side: 320)
     expect(thumbs).to be_an(Array)
     expect(thumbs).not_to be_empty
     expect(thumbs.first).to be_a(PoliPage::Thumbnail)

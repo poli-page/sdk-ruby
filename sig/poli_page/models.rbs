@@ -214,12 +214,13 @@ module PoliPage
   end
 
   class ThumbnailOptions < Data
+    attr_reader short_side: Integer?
     attr_reader width: Integer?
     attr_reader format: String?
     attr_reader quality: Integer?
     attr_reader pages: Array[Integer]?
 
-    def self.new: (?width: Integer?, ?format: String?, ?quality: Integer?, ?pages: Array[Integer]?) -> ThumbnailOptions
+    def self.new: (?short_side: Integer?, ?width: Integer?, ?format: String?, ?quality: Integer?, ?pages: Array[Integer]?) -> ThumbnailOptions
     def to_h: () -> Hash[Symbol, untyped]
   end
 end
