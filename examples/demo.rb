@@ -93,7 +93,7 @@ puts "  #{Demo.dim("documentId matches:")} #{fetched.document_id == doc.document
 # 6. documents.thumbnails — page thumbnails (Starter+ tier) ─────────────────
 Demo.step(6, TOTAL_STEPS, "documents.thumbnails(id) — page thumbnails (Starter+ tier)")
 begin
-  thumbs = client.documents.thumbnails(doc.document_id, width: 320)
+  thumbs = client.documents.thumbnails(doc.document_id, short_side: 320)
   puts "  #{thumbs.size} thumbnail(s), first page #{Demo.bold(thumbs.first.page)} (#{thumbs.first.width}x#{thumbs.first.height}, #{thumbs.first.content_type})"
 rescue PoliPage::PermissionDeniedError, PoliPage::APIError => e
   # Free tier returns 403 THUMBNAILS_NOT_AVAILABLE. Demo continues.

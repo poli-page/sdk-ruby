@@ -192,6 +192,6 @@ RSpec.describe MethodPages do
     thumbnails = YARD::Registry.at("PoliPage::Resources::Documents#thumbnails")
 
     expect(described_class.render_signature("client.documents.thumbnails", thumbnails))
-      .to eq("client.documents.thumbnails(id, width: nil, format: nil, quality: nil, pages: nil)")
+      .to eq("client.documents.thumbnails(id, short_side: nil, width: nil, format: nil, quality: nil, pages: nil)")
   end
 end

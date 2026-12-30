@@ -9,7 +9,7 @@ client = PoliPage::Client.new(api_key: ENV.fetch("POLI_PAGE_API_KEY"))
 
 thumbs = client.documents.thumbnails(
   "doc_INV-001",
-  width:  320,
+  short_side:  320,
   format: "png",
   pages:  [1, 2]
 )

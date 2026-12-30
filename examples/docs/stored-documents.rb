@@ -21,7 +21,7 @@ fresh = client.documents.get(invoice[:document_id])
 pdf   = fresh.download_pdf
 
 # 4. Generate thumbnails (Starter+ tier)
-thumbs = client.documents.thumbnails(doc.document_id, width: 320, format: "png")
+thumbs = client.documents.thumbnails(doc.document_id, short_side: 320, format: "png")
 puts "#{pdf.bytesize} bytes, #{thumbs.size} thumbnail(s)"
 
 # 5. When done, soft-delete

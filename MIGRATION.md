@@ -10,9 +10,9 @@ version does. Every breaking release comes with an entry here.
 
 ### `documents.thumbnails` takes only its own keywords
 
-It forwarded any keyword to the API. It now takes `width:`, `format:`,
-`quality:` and `pages:`, and another one raises `ArgumentError` before any
-request. Remove or correct the extra keyword.
+It forwarded any keyword to the API. It now takes `short_side:`, its
+deprecated name `width:`, `format:`, `quality:` and `pages:`, and another one
+raises `ArgumentError` before any request. Remove or correct the extra keyword.
 
 ## From 0.11.0 to 0.13.0
 
