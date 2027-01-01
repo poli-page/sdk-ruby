@@ -15,14 +15,13 @@ Breaking releases (minor bumps while on 0.x) are summarized in
 - `short_side:` on `documents.thumbnails` and `PoliPage::ThumbnailOptions`: the short side of each page in pixels,
   whatever its orientation. `width:` is its deprecated name; the API refuses both together.
 - A commit of main installs as a dependency (`gem "poli-page", git: …, ref: …`) with the version of the next
-  release, 0.32.0.
+  release, 0.33.0.
 - `client.render.preview(**input)` (`POST /v1/preview`) returns a `PoliPage::PreviewResult` (`html`, `page_count`):
   the preview HTML of a published template, with nothing stored or billed.
 - `DocumentDescriptor#diagnostics`: what a render did without failing, as a list of `PoliPage::Diagnostic` (`kind`,
   `message`, `element_id` for `clipped`, `path` for `missing-asset` and `dropped-font`; the API also reports
-  `missing-character`). A kind the SDK does not know
-  is kept as is. It is `[]` when the API reports nothing, and nil when the body has no `diagnostics` (`documents.get`,
-  or an older API).
+  `missing-character`, `ignored-attribute` and `ignored-style`). A kind the SDK does not know is kept as is. It is
+  `[]` when the API reports nothing, and nil when the body has no `diagnostics` (`documents.get`, or an older API).
 - `client.auth.whoami` (`GET /v1/me`) returns a `PoliPage::Identity` (`auth`, `key`, `org`): who the client's key is,
   in which organization and environment.
 - Known API codes `ACCOUNT_DELETION_SCHEDULED` and `ORGANIZATION_DELETION_SCHEDULED` (401),
@@ -43,7 +42,7 @@ Breaking releases (minor bumps while on 0.x) are summarized in
   keyword raises `ArgumentError`; it was forwarded to the API.
 - `render_to_file` declares the render keywords. A missing or unknown one still raises `ArgumentError`, now before
   any parent directory is created.
-- The SDK passes every SDK case of the API contract v0.32.0 (contract format 6), with no skip list. The
+- The SDK passes every SDK case of the API contract v0.33.0-dev.2 (contract format 6), with no skip list. The
   publish and upload routes are not exposed by this SDK, and the contract has no SDK case for them.
 - The reference pages take their methods, params and error codes from the contract: `render.preview` and
   `auth.whoami` get a page, the parameters of `render.pdf`, `render.pdf_stream` and `documents.thumbnails` are
