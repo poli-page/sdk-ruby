@@ -8,7 +8,9 @@ module PoliPage
   # an entry of a kind this SDK does not know is kept, its `kind` string as the
   # API sent it; a field that is not a member below is dropped.
   Diagnostic = Data.define(
-    :kind,       # "clipped", "missing-asset", "dropped-font", "missing-character", ...
+    # "clipped", "missing-asset", "dropped-font", "missing-character",
+    # "ignored-attribute", "ignored-style", ...
+    :kind,
     :message,
     :element_id, # sent for "clipped"; nil when not sent
     :path        # sent for "missing-asset" and "dropped-font"; nil when not sent
